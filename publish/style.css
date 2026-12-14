@@ -124,3 +124,39 @@ label{margin-top:16px}.count{float:none;display:block;margin-top:2px}
 }
 @media(max-width:380px){.wrap{padding:0 15px}.wrap.hero,.wrap.nav,.topbar .wrap,.mobile-panel .wrap{padding-left:15px;padding-right:15px}.stats{gap:8px}.stat{padding:13px}.checkgrid{grid-template-columns:1fr 1fr}.wstep{padding:18px 14px}}
 :focus-visible{outline:3px solid #32d583;outline-offset:2px}
+/* ===== Admin panel ===== */
+.admin-shell{max-width:1080px;margin:0 auto;padding:34px 22px 70px}
+.admin-head{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:20px}
+.admin-head h1{font-size:clamp(32px,5vw,52px);margin:10px 0 6px}
+.admin-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 14px 36px rgba(16,24,40,.06)}
+.admin-card.center{max-width:520px;margin:40px auto;text-align:center}
+.admin-card.center .btn{width:100%;margin-top:16px}
+.admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.admin-tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800;cursor:pointer;min-height:44px}
+.admin-tabs button.on{background:var(--ink);color:#fff}
+.admin-tools{display:grid;grid-template-columns:1fr auto;gap:10px;margin-bottom:16px}
+.sub-list{display:grid;gap:14px}
+.sub-item{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
+.sub-top{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;justify-content:space-between}
+.sub-top h3{font-size:21px;margin:2px 0}
+.pill{display:inline-block;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:900;letter-spacing:.04em;text-transform:uppercase}
+.pill.pending{background:var(--amberbg);color:var(--amber);border:1px solid #fedf89}
+.pill.published{background:var(--mint);color:var(--green);border:1px solid #a6f4c5}
+.pill.rejected{background:#fef3f2;color:#b42318;border:1px solid #fecdca}
+.pill.draft{background:#f2f4f7;color:#475467;border:1px solid var(--line)}
+.sub-meta{color:var(--muted);font-size:14px;margin:6px 0}
+.sub-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.sub-grid .stat{padding:13px}.sub-grid .stat strong{font-size:19px}
+.sub-body{white-space:pre-wrap;overflow-wrap:anywhere;color:#344054;font-size:15px}
+.sub-body h4{margin:18px 0 4px;color:var(--ink)}
+.proof-player{width:100%;max-height:420px;background:#101828;border-radius:14px;margin:10px 0}
+.sub-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn.danger{background:#b42318}.btn.danger:hover{background:#912018}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.admin-msg{border-radius:14px;padding:14px 16px;margin:14px 0;font-weight:700;background:var(--amberbg);border:1px solid #fedf89;color:#7a2e0e}
+.admin-msg.ok{background:#ecfdf3;border-color:#a6f4c5;color:var(--green)}
+.admin-msg.err{background:#fef3f2;border-color:#fecdca;color:#b42318}
+.submit-status{border-radius:14px;padding:14px 16px;margin-top:16px;font-weight:700;display:none}
+.submit-status.show{display:block;background:#ecfdf3;border:1px solid #a6f4c5;color:var(--green)}
+.submit-status.err{background:#fef3f2;border-color:#fecdca;color:#b42318}
+@media(max-width:720px){.admin-shell{padding:24px 16px 56px}.admin-card{padding:20px 16px}.sub-grid{grid-template-columns:1fr 1fr}.admin-tools{grid-template-columns:1fr}.sub-actions .btn{flex:1}.admin-tabs button{flex:1;padding:10px 8px}}

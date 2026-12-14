@@ -18,6 +18,7 @@
 <a class="mobile-login" href="/submit/"><span class="g-dot">G</span>Log in with Gmail</a>
 </div></div></header>
 <main><div class="wrap hero"><span class="kicker">Builder submission wizard</span><h1>Publish your $1K case study.</h1><p class="lead">Six short steps, about 10 minutes. Specific numbers beat long essays. Your draft autosaves on this device. The only proof we ask for is a short screen-record video showing your result. Screenshots are not accepted. Nothing technical. It is checked privately and never published.</p>
+<div class="proofbox" style="margin:22px 0"><h3>Sign in with Google to submit</h3><p class="hint" style="font-size:14px" id="authstatus">You can fill the wizard first — your draft autosaves. Submitting uses Google sign-in / sign-up (no password), then returns you here with your draft and proof video restored.</p><p style="margin:12px 0 0"><button class="btn" id="googleauth" type="button"><span class="g-dot">G</span>&nbsp; Sign in / sign up with Google</button></p></div>
 <p><strong id="wtitle">Step 1 of 6</strong></p><div class="wizbar"><span></span><span></span><span></span><span></span><span></span><span></span></div>
 <form id="wizard" onsubmit="return false" novalidate>
 <div class="wstep" data-title="Product + result"><h2>1. Your product and your result</h2>
@@ -77,6 +78,7 @@
 <label style="font-weight:600"><input type="checkbox" id="confirm" required style="width:auto;margin-right:8px"> I confirm revenue is over $1,000 online and my screen video shows the real result. *</label>
 <p class="lead">Submit, or download/copy the packet and attach your short screen video. It stays private; the story publishes free with a backlink to your product.</p>
 <textarea id="packet" rows="18" readonly></textarea>
+<div class="submit-status" id="submitstatus" role="status" aria-live="polite"></div>
 <div class="wnav"><button class="btn ghost" data-back type="button">Back</button><span><button class="btn ghost" id="copy" type="button">Copy packet</button> <button class="btn ghost" id="download" type="button">Download packet</button> <button class="btn" id="submitdb" type="button">Submit case study</button></span></div></div>
 </form></div></main>
 <footer><div class="wrap cols"><div><a class="logo" href="/" aria-label="How I Made 1K Online home"><img class="logo-mark" src="/logo.svg" alt="" width="44" height="44"><span class="logo-word"><span class="logo-name">howimade<span class="k">1k</span><span class="tld">.online</span></span><span class="logo-sub">Real builder case studies</span></span></a><p>Real products. Real first $1K. Written by the builder. Short screen video checked before publishing.</p></div>

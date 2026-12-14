@@ -19,5 +19,17 @@ create or replace view public.published_case_studies as
  select id,title,slug,product,product_url,category,revenue_usd,revenue_type,cost_to_start,time_to_1k,tools,channels,idea,first_customer,what_worked,what_failed,numbers,advice,published_at
  from public.case_studies where status='published';
 alter table public.case_studies add column if not exists submission_data jsonb default '{}'::jsonb;
-alter table public.case_studies add column if not exists proof_status text default 'pending' check (proof_status in ('pending','ownership_verified','revenue_verified','verified','rejected'));
-comment on column public.case_studies.submission_data is 'Private wizard extras: ownership method/proof, provider, pricing, customers, social, contact. Never expose publicly.';
+alter table public.case_studies add column if not exists proof_status text default 'pending' check (proof_status in ('pending','verified','rejected'));
+comment on column public.case_studies.submission_data is 'Private wizard extras: short screen video proof only, no screenshots (link, storage path, or small video data), provider, pricing, customers, social, contact. Never expose publicly. No technical ownership proof (Rubel 2026-12-14).';
+-- Optional private Storage bucket named "proof": if created in dashboard with author-insert/admin-read policies, wizard uploads the short screen video there; otherwise it stores a small (<=8MB) video in submission_data, larger videos via link.
+
+-- ===== 2026-12-14 secure admin (supersedes policies above) =====
+-- The original "public read published" + "author update own" policies were
+-- unsafe (author self-approve; private proof/contact columns readable on
+-- published rows). The secure model lives in supabase/admin-setup.sql:
+-- run that file once in the Supabase SQL editor. Summary: authors may only
+-- INSERT their own pending row; public reads only the safe-columns
+-- published_case_studies view; only Rubel's claimed Google account can
+-- list/read/accept/reject via is_admin()-checked SECURITY DEFINER RPCs
+-- (admin_status, claim_admin, admin_list_submissions, admin_get_submission,
+-- admin_set_status). Admin UI: /admin/ (noindex, Google sign-in gate).

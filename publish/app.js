@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  function proofKind(){return proofFile?'Short screen video':(val('proof')?'Screen video link':'')}
  function proofDesc(){const bits=[];if(proofFile)bits.push(`${proofKind()} attached: ${proofFile.name} (${(proofFile.size/1048576).toFixed(1)} MB)`);if(val('proof'))bits.push(val('proof'));return bits.join(' · ')}
  function setProof(file){const box=document.getElementById('proofpreview'),prompt=document.getElementById('proofprompt'),drop=document.getElementById('proofdrop');if(!box)return;
-  if(!file){proofFile=null;if(proofURL)URL.revokeObjectURL(proofURL);proofURL='';box.hidden=true;box.innerHTML='';if(prompt)prompt.textContent='Tap to upload short screen video';const inp=document.getElementById('prooffile');if(inp)inp.value='';build();return}
+  if(!file){proofFile=null;if(proofURL)URL.revokeObjectURL(proofURL);proofURL='';box.hidden=true;box.innerHTML='';if(prompt)prompt.textContent='Tap to upload short screen video';const inp=document.getElementById('prooffile');if(inp)inp.value='';idbProof('del');build();return}
   const isVid=file.type.startsWith('video/');
   if(!isVid){alert('Screenshots are not accepted. Please upload a short screen-record video (30-60 seconds) showing your result.');return}
   if(file.size>25*1024*1024){alert('Video is over 25 MB. Please paste a Drive, Loom or YouTube unlisted link instead.');return}
@@ -40,6 +40,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   box.innerHTML=`<video src="${proofURL}" controls muted playsinline preload="metadata"></video><div class="proof-file"><span>✓ Short screen video ready: ${file.name} (${(file.size/1048576).toFixed(1)} MB) <span id="proofdur"></span>${file.size>8*1024*1024?' — over 8 MB, so also paste a link below':''}</span><button class="proof-remove" id="proofremove" type="button">Remove</button></div>`;
   const vid=box.querySelector('video');if(vid)vid.onloadedmetadata=()=>{const d=document.getElementById('proofdur');if(d&&isFinite(vid.duration))d.textContent='· '+Math.round(vid.duration)+' seconds'+(vid.duration>120?' (please keep it under 2 minutes)':'')};
   box.hidden=false;if(prompt)prompt.textContent='Tap to replace screen video';if(drop)drop.style.borderColor='';
+  idbProof('put',file);
   const rm=document.getElementById('proofremove');if(rm)rm.onclick=()=>setProof(null);build()}
  const pf=document.getElementById('prooffile');if(pf)pf.addEventListener('change',()=>setProof(pf.files[0]||null));
  const pd=document.getElementById('proofdrop');
@@ -52,6 +53,17 @@ document.addEventListener('DOMContentLoaded',()=>{
  const form=document.getElementById('wizard');
  if(form){try{const saved=JSON.parse(localStorage.getItem('howimade1k-draft')||'{}');Object.entries(saved).forEach(([k,v])=>{const el=document.getElementById(k);if(el&&el.type!=='checkbox'&&el.type!=='file')el.value=v});(saved._channels||[]).forEach(c=>{const el=document.querySelector(`input[name=channel][value="${c}"]`);if(el)el.checked=true})}catch(e){}
  form.addEventListener('input',()=>{const d={_channels:channels()};form.querySelectorAll('input[id],textarea[id],select[id]').forEach(el=>{if(el.type!=='checkbox'&&el.type!=='file')d[el.id]=el.value});try{localStorage.setItem('howimade1k-draft',JSON.stringify(d))}catch(e){}build()})}
+
+ function idbProof(op,file){return new Promise(res=>{try{const rq=indexedDB.open('howimade1k',1);
+  rq.onupgradeneeded=()=>rq.result.createObjectStore('proof');
+  rq.onerror=()=>res(null);rq.onsuccess=()=>{const db=rq.result;const tx=db.transaction('proof',op==='get'?'readonly':'readwrite');const st=tx.objectStore('proof');
+   const r=op==='put'?st.put(file,'video'):op==='del'?st.delete('video'):st.get('video');
+   r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null)}}catch(e){res(null)}})}
+ // restore proof video + draft after Google sign-in redirect back to /submit/
+ if(steps.length){idbProof('get').then(f=>{if(f&&f.type&&f.type.startsWith('video/'))setProof(f)});
+  if(sessionStorage.getItem('howimade1k-awaiting-auth')){sessionStorage.removeItem('howimade1k-awaiting-auth');
+   const st=document.getElementById('submitstatus');if(st){st.className='submit-status show';st.textContent='You are signed in and your draft is restored. Check the review step, then tap Submit case study.'}
+   show(steps.length-1)}}
  const dl=document.getElementById('download');if(dl)dl.onclick=()=>{build();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([document.getElementById('packet').value],{type:'text/markdown'}));a.download='howimade1k-submission.md';a.click()};
  const cp=document.getElementById('copy');if(cp)cp.onclick=async()=>{build();await navigator.clipboard.writeText(document.getElementById('packet').value);cp.textContent='Copied ✓'};
  if(steps.length)show(0);
@@ -63,12 +75,57 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(proofFile.size<=8*1024*1024){const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(proofFile)});
    return{proof_video_data:data}}
   throw new Error('Video too large to attach directly. Paste a Drive, Loom or YouTube unlisted link to the video.')}
- const sb=document.getElementById('submitdb');if(sb)sb.onclick=async()=>{for(let i=0;i<steps.length;i++){cur=i;if(!validStep()){show(i);return}}build();const c=window.HOWIMADE1K||{};if(!c.supabaseUrl){alert('Database connecting soon. Download/copy your packet to submit today — attach your short screen video.');return}sb.textContent='Submitting…';try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');const db=createClient(c.supabaseUrl,c.supabaseAnonKey);const {data:{user}}=await db.auth.getUser();if(!user){await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href}});return}
-  const extra={builder:val('builder'),role:val('role'),tagline:val('tagline'),model:val('model'),revperiod:val('revperiod'),provider:val('provider'),proof_type:proofKind(),proof_link:val('proof'),proof_file_name:proofFile?proofFile.name:'',proof_file_size:proofFile?proofFile.size:0,launch:val('launch'),firstsale:val('firstsale'),monthlycost:val('monthlycost'),pricing:val('pricing'),customers:val('customers'),team:val('team'),first10:val('first10'),buildstory:val('buildstory'),social:val('social'),email:val('email')};
-  Object.assign(extra,await proofPayload(db,user));
-  let row={author_id:user.id,title:title(),slug:title().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),product:val('product'),product_url:val('url'),category:val('category'),revenue_usd:amt(),revenue_type:val('revtype'),proof_url:val('proof')||null,cost_to_start:val('cost'),time_to_1k:val('timeline'),tools:val('tools').split(',').map(x=>x.trim()).filter(Boolean),channels:channels(),idea:val('idea'),first_customer:val('first'),what_worked:val('worked'),what_failed:val('failed'),numbers:val('numbers'),advice:val('advice'),status:'pending',submission_data:extra};
-  let {error}=await db.from('case_studies').insert(row);
-  if(error&&/submission_data|column/i.test(error.message)){delete row.submission_data;const safe={...extra};delete safe.proof_video_data;row.numbers+='\n\n'+JSON.stringify(safe);({error}=await db.from('case_studies').insert(row))}
-  sb.textContent=error?'Error: '+error.message:'Submitted ✓ We check your screen video privately';if(!error)try{localStorage.removeItem('howimade1k-draft')}catch(e){}}catch(e){sb.textContent='Error: '+(e.message||'download packet instead')}};
+
+ async function supa(){const c=window.HOWIMADE1K||{};
+ if(!window.supabase||!window.supabase.createClient){
+  const parts=await Promise.all([1,2,3].map(i=>fetch('/supabase-part'+i+'.js').then(r=>{if(!r.ok)throw new Error('database library failed to load');return r.arrayBuffer()})));
+  const total=parts.reduce((a,b)=>a+b.byteLength,0),buf=new Uint8Array(total);let off=0;
+  parts.forEach(b=>{buf.set(new Uint8Array(b),off);off+=b.byteLength});
+  (0,eval)(new TextDecoder().decode(buf));}
+ return window.supabase.createClient(c.supabaseUrl,c.supabaseAnonKey)}
+ const ga=document.getElementById('googleauth');
+ if(ga){ga.onclick=async()=>{ga.disabled=true;ga.textContent='Redirecting to Google…';
+   try{sessionStorage.setItem('howimade1k-auth-return','1')}catch(e){}
+   try{const db=await supa();const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/submit/'}});
+    if(error)throw error}catch(e){ga.disabled=false;ga.innerHTML='<span class="g-dot">G</span>&nbsp; Sign in / sign up with Google';
+    const st=document.getElementById('authstatus');if(st)st.textContent='Google sign-in failed: '+(e.message||e)+'. Please try again.'}};
+  // show live session state (Google OAuth enabled in Supabase Auth)
+  supa().then(async db=>{const {data:{user}}=await db.auth.getUser();
+   const st=document.getElementById('authstatus');
+   if(user&&st){st.textContent='Signed in with Google as '+(user.email||'your account')+'. Your session is saved — fill the wizard and tap Submit case study.';
+    ga.innerHTML='✓ Signed in with Google';ga.disabled=true}
+  }).catch(()=>{})}
+ const sb=document.getElementById('submitdb');
+ function submitMsg(msg,err){const st=document.getElementById('submitstatus');if(st){st.className='submit-status show'+(err?' err':'');st.textContent=msg;st.scrollIntoView({behavior:'smooth',block:'center'})}}
+ if(sb)sb.onclick=async()=>{if(sb.disabled)return;
+  for(let i=0;i<steps.length;i++){cur=i;if(!validStep()){show(i);return}}
+  build();const c=window.HOWIMADE1K||{};
+  if(!c.supabaseUrl||!c.supabaseAnonKey){submitMsg('Submission database is not connected yet. Download or copy your packet and attach your short screen video.',true);return}
+  sb.disabled=true;sb.textContent='Submitting…';
+  try{const db=await supa();
+   const {data:{user}}=await db.auth.getUser(); // signed-out returns AuthSessionMissing error + no user: that means redirect to Google, not fail
+   if(!user){sb.textContent='Redirecting to Google sign-in…';
+    try{sessionStorage.setItem('howimade1k-awaiting-auth','1')}catch(e){}
+    const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/submit/'}});
+    if(error)throw error;return}
+   const extra={builder:val('builder'),role:val('role'),tagline:val('tagline'),model:val('model'),revperiod:val('revperiod'),provider:val('provider'),proof_type:proofKind(),proof_link:val('proof'),proof_file_name:proofFile?proofFile.name:'',proof_file_size:proofFile?proofFile.size:0,launch:val('launch'),firstsale:val('firstsale'),monthlycost:val('monthlycost'),pricing:val('pricing'),customers:val('customers'),team:val('team'),first10:val('first10'),buildstory:val('buildstory'),social:val('social'),email:val('email')};
+   Object.assign(extra,await proofPayload(db,user));
+   const baseSlug=title().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);
+   let lastErr=null;
+   for(let attempt=0;attempt<4;attempt++){
+    const slug=attempt===0?baseSlug:baseSlug+'-'+Math.random().toString(36).slice(2,8);
+    const row={author_id:user.id,title:title(),slug,product:val('product'),product_url:val('url'),category:val('category'),revenue_usd:amt(),revenue_type:val('revtype'),proof_url:val('proof')||null,cost_to_start:val('cost'),time_to_1k:val('timeline'),tools:val('tools').split(',').map(x=>x.trim()).filter(Boolean),channels:channels(),idea:val('idea'),first_customer:val('first'),what_worked:val('worked'),what_failed:val('failed'),numbers:val('numbers'),advice:val('advice'),status:'pending',proof_status:'pending',submission_data:extra};
+    const {error}=await db.from('case_studies').insert(row);
+    if(!error){lastErr=null;break}
+    lastErr=error;
+    if(!/duplicate|unique|slug/i.test(error.message||''))break;
+   }
+   if(lastErr)throw lastErr;
+   sb.textContent='Submitted ✓ Pending review';
+   submitMsg('Submitted ✓ Your case study is now pending review. We check your short screen video privately — it is never published. You will hear from us at your contact email.',false);
+   try{localStorage.removeItem('howimade1k-draft')}catch(e){}
+   idbProof('del');
+  }catch(e){sb.disabled=false;sb.textContent='Submit case study';
+   submitMsg('Submission failed: '+((e&&e.message)||'please try again')+'. Your draft is still saved on this device — you can also download the packet below.',true)}};
 
 });

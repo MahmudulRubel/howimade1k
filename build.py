@@ -130,7 +130,44 @@ label{margin-top:16px}.count{float:none;display:block;margin-top:2px}
 }
 @media(max-width:380px){.wrap{padding:0 15px}.wrap.hero,.wrap.nav,.topbar .wrap,.mobile-panel .wrap{padding-left:15px;padding-right:15px}.stats{gap:8px}.stat{padding:13px}.checkgrid{grid-template-columns:1fr 1fr}.wstep{padding:18px 14px}}
 :focus-visible{outline:3px solid #32d583;outline-offset:2px}
+/* ===== Admin panel ===== */
+.admin-shell{max-width:1080px;margin:0 auto;padding:34px 22px 70px}
+.admin-head{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:20px}
+.admin-head h1{font-size:clamp(32px,5vw,52px);margin:10px 0 6px}
+.admin-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 14px 36px rgba(16,24,40,.06)}
+.admin-card.center{max-width:520px;margin:40px auto;text-align:center}
+.admin-card.center .btn{width:100%;margin-top:16px}
+.admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.admin-tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800;cursor:pointer;min-height:44px}
+.admin-tabs button.on{background:var(--ink);color:#fff}
+.admin-tools{display:grid;grid-template-columns:1fr auto;gap:10px;margin-bottom:16px}
+.sub-list{display:grid;gap:14px}
+.sub-item{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
+.sub-top{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;justify-content:space-between}
+.sub-top h3{font-size:21px;margin:2px 0}
+.pill{display:inline-block;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:900;letter-spacing:.04em;text-transform:uppercase}
+.pill.pending{background:var(--amberbg);color:var(--amber);border:1px solid #fedf89}
+.pill.published{background:var(--mint);color:var(--green);border:1px solid #a6f4c5}
+.pill.rejected{background:#fef3f2;color:#b42318;border:1px solid #fecdca}
+.pill.draft{background:#f2f4f7;color:#475467;border:1px solid var(--line)}
+.sub-meta{color:var(--muted);font-size:14px;margin:6px 0}
+.sub-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.sub-grid .stat{padding:13px}.sub-grid .stat strong{font-size:19px}
+.sub-body{white-space:pre-wrap;overflow-wrap:anywhere;color:#344054;font-size:15px}
+.sub-body h4{margin:18px 0 4px;color:var(--ink)}
+.proof-player{width:100%;max-height:420px;background:#101828;border-radius:14px;margin:10px 0}
+.sub-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn.danger{background:#b42318}.btn.danger:hover{background:#912018}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.admin-msg{border-radius:14px;padding:14px 16px;margin:14px 0;font-weight:700;background:var(--amberbg);border:1px solid #fedf89;color:#7a2e0e}
+.admin-msg.ok{background:#ecfdf3;border-color:#a6f4c5;color:var(--green)}
+.admin-msg.err{background:#fef3f2;border-color:#fecdca;color:#b42318}
+.submit-status{border-radius:14px;padding:14px 16px;margin-top:16px;font-weight:700;display:none}
+.submit-status.show{display:block;background:#ecfdf3;border:1px solid #a6f4c5;color:var(--green)}
+.submit-status.err{background:#fef3f2;border-color:#fecdca;color:#b42318}
+@media(max-width:720px){.admin-shell{padding:24px 16px 56px}.admin-card{padding:20px 16px}.sub-grid{grid-template-columns:1fr 1fr}.admin-tools{grid-template-columns:1fr}.sub-actions .btn{flex:1}.admin-tabs button{flex:1;padding:10px 8px}}
 """
+
 JS=r"""
 document.addEventListener('DOMContentLoaded',()=>{
  const hdr=document.getElementById('siteHeader'),mb=document.getElementById('menuBtn');
@@ -165,7 +202,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  function proofKind(){return proofFile?'Short screen video':(val('proof')?'Screen video link':'')}
  function proofDesc(){const bits=[];if(proofFile)bits.push(`${proofKind()} attached: ${proofFile.name} (${(proofFile.size/1048576).toFixed(1)} MB)`);if(val('proof'))bits.push(val('proof'));return bits.join(' · ')}
  function setProof(file){const box=document.getElementById('proofpreview'),prompt=document.getElementById('proofprompt'),drop=document.getElementById('proofdrop');if(!box)return;
-  if(!file){proofFile=null;if(proofURL)URL.revokeObjectURL(proofURL);proofURL='';box.hidden=true;box.innerHTML='';if(prompt)prompt.textContent='Tap to upload short screen video';const inp=document.getElementById('prooffile');if(inp)inp.value='';build();return}
+  if(!file){proofFile=null;if(proofURL)URL.revokeObjectURL(proofURL);proofURL='';box.hidden=true;box.innerHTML='';if(prompt)prompt.textContent='Tap to upload short screen video';const inp=document.getElementById('prooffile');if(inp)inp.value='';idbProof('del');build();return}
   const isVid=file.type.startsWith('video/');
   if(!isVid){alert('Screenshots are not accepted. Please upload a short screen-record video (30-60 seconds) showing your result.');return}
   if(file.size>25*1024*1024){alert('Video is over 25 MB. Please paste a Drive, Loom or YouTube unlisted link instead.');return}
@@ -173,6 +210,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   box.innerHTML=`<video src="${proofURL}" controls muted playsinline preload="metadata"></video><div class="proof-file"><span>✓ Short screen video ready: ${file.name} (${(file.size/1048576).toFixed(1)} MB) <span id="proofdur"></span>${file.size>8*1024*1024?' — over 8 MB, so also paste a link below':''}</span><button class="proof-remove" id="proofremove" type="button">Remove</button></div>`;
   const vid=box.querySelector('video');if(vid)vid.onloadedmetadata=()=>{const d=document.getElementById('proofdur');if(d&&isFinite(vid.duration))d.textContent='· '+Math.round(vid.duration)+' seconds'+(vid.duration>120?' (please keep it under 2 minutes)':'')};
   box.hidden=false;if(prompt)prompt.textContent='Tap to replace screen video';if(drop)drop.style.borderColor='';
+  idbProof('put',file);
   const rm=document.getElementById('proofremove');if(rm)rm.onclick=()=>setProof(null);build()}
  const pf=document.getElementById('prooffile');if(pf)pf.addEventListener('change',()=>setProof(pf.files[0]||null));
  const pd=document.getElementById('proofdrop');
@@ -185,6 +223,17 @@ document.addEventListener('DOMContentLoaded',()=>{
  const form=document.getElementById('wizard');
  if(form){try{const saved=JSON.parse(localStorage.getItem('howimade1k-draft')||'{}');Object.entries(saved).forEach(([k,v])=>{const el=document.getElementById(k);if(el&&el.type!=='checkbox'&&el.type!=='file')el.value=v});(saved._channels||[]).forEach(c=>{const el=document.querySelector(`input[name=channel][value="${c}"]`);if(el)el.checked=true})}catch(e){}
  form.addEventListener('input',()=>{const d={_channels:channels()};form.querySelectorAll('input[id],textarea[id],select[id]').forEach(el=>{if(el.type!=='checkbox'&&el.type!=='file')d[el.id]=el.value});try{localStorage.setItem('howimade1k-draft',JSON.stringify(d))}catch(e){}build()})}
+
+ function idbProof(op,file){return new Promise(res=>{try{const rq=indexedDB.open('howimade1k',1);
+  rq.onupgradeneeded=()=>rq.result.createObjectStore('proof');
+  rq.onerror=()=>res(null);rq.onsuccess=()=>{const db=rq.result;const tx=db.transaction('proof',op==='get'?'readonly':'readwrite');const st=tx.objectStore('proof');
+   const r=op==='put'?st.put(file,'video'):op==='del'?st.delete('video'):st.get('video');
+   r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null)}}catch(e){res(null)}})}
+ // restore proof video + draft after Google sign-in redirect back to /submit/
+ if(steps.length){idbProof('get').then(f=>{if(f&&f.type&&f.type.startsWith('video/'))setProof(f)});
+  if(sessionStorage.getItem('howimade1k-awaiting-auth')){sessionStorage.removeItem('howimade1k-awaiting-auth');
+   const st=document.getElementById('submitstatus');if(st){st.className='submit-status show';st.textContent='You are signed in and your draft is restored. Check the review step, then tap Submit case study.'}
+   show(steps.length-1)}}
  const dl=document.getElementById('download');if(dl)dl.onclick=()=>{build();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([document.getElementById('packet').value],{type:'text/markdown'}));a.download='howimade1k-submission.md';a.click()};
  const cp=document.getElementById('copy');if(cp)cp.onclick=async()=>{build();await navigator.clipboard.writeText(document.getElementById('packet').value);cp.textContent='Copied ✓'};
  if(steps.length)show(0);
@@ -196,13 +245,58 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(proofFile.size<=8*1024*1024){const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(proofFile)});
    return{proof_video_data:data}}
   throw new Error('Video too large to attach directly. Paste a Drive, Loom or YouTube unlisted link to the video.')}
- const sb=document.getElementById('submitdb');if(sb)sb.onclick=async()=>{for(let i=0;i<steps.length;i++){cur=i;if(!validStep()){show(i);return}}build();const c=window.HOWIMADE1K||{};if(!c.supabaseUrl){alert('Database connecting soon. Download/copy your packet to submit today — attach your short screen video.');return}sb.textContent='Submitting…';try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');const db=createClient(c.supabaseUrl,c.supabaseAnonKey);const {data:{user}}=await db.auth.getUser();if(!user){await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href}});return}
-  const extra={builder:val('builder'),role:val('role'),tagline:val('tagline'),model:val('model'),revperiod:val('revperiod'),provider:val('provider'),proof_type:proofKind(),proof_link:val('proof'),proof_file_name:proofFile?proofFile.name:'',proof_file_size:proofFile?proofFile.size:0,launch:val('launch'),firstsale:val('firstsale'),monthlycost:val('monthlycost'),pricing:val('pricing'),customers:val('customers'),team:val('team'),first10:val('first10'),buildstory:val('buildstory'),social:val('social'),email:val('email')};
-  Object.assign(extra,await proofPayload(db,user));
-  let row={author_id:user.id,title:title(),slug:title().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),product:val('product'),product_url:val('url'),category:val('category'),revenue_usd:amt(),revenue_type:val('revtype'),proof_url:val('proof')||null,cost_to_start:val('cost'),time_to_1k:val('timeline'),tools:val('tools').split(',').map(x=>x.trim()).filter(Boolean),channels:channels(),idea:val('idea'),first_customer:val('first'),what_worked:val('worked'),what_failed:val('failed'),numbers:val('numbers'),advice:val('advice'),status:'pending',submission_data:extra};
-  let {error}=await db.from('case_studies').insert(row);
-  if(error&&/submission_data|column/i.test(error.message)){delete row.submission_data;const safe={...extra};delete safe.proof_video_data;row.numbers+='\n\n'+JSON.stringify(safe);({error}=await db.from('case_studies').insert(row))}
-  sb.textContent=error?'Error: '+error.message:'Submitted ✓ We check your screen video privately';if(!error)try{localStorage.removeItem('howimade1k-draft')}catch(e){}}catch(e){sb.textContent='Error: '+(e.message||'download packet instead')}};
+
+ async function supa(){const c=window.HOWIMADE1K||{};
+ if(!window.supabase||!window.supabase.createClient){
+  const parts=await Promise.all([1,2,3].map(i=>fetch('/supabase-part'+i+'.js').then(r=>{if(!r.ok)throw new Error('database library failed to load');return r.arrayBuffer()})));
+  const total=parts.reduce((a,b)=>a+b.byteLength,0),buf=new Uint8Array(total);let off=0;
+  parts.forEach(b=>{buf.set(new Uint8Array(b),off);off+=b.byteLength});
+  (0,eval)(new TextDecoder().decode(buf));}
+ return window.supabase.createClient(c.supabaseUrl,c.supabaseAnonKey)}
+ const ga=document.getElementById('googleauth');
+ if(ga){ga.onclick=async()=>{ga.disabled=true;ga.textContent='Redirecting to Google…';
+   try{sessionStorage.setItem('howimade1k-auth-return','1')}catch(e){}
+   try{const db=await supa();const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/submit/'}});
+    if(error)throw error}catch(e){ga.disabled=false;ga.innerHTML='<span class="g-dot">G</span>&nbsp; Sign in / sign up with Google';
+    const st=document.getElementById('authstatus');if(st)st.textContent='Google sign-in failed: '+(e.message||e)+'. Please try again.'}};
+  // show live session state (Google OAuth enabled in Supabase Auth)
+  supa().then(async db=>{const {data:{user}}=await db.auth.getUser();
+   const st=document.getElementById('authstatus');
+   if(user&&st){st.textContent='Signed in with Google as '+(user.email||'your account')+'. Your session is saved — fill the wizard and tap Submit case study.';
+    ga.innerHTML='✓ Signed in with Google';ga.disabled=true}
+  }).catch(()=>{})}
+ const sb=document.getElementById('submitdb');
+ function submitMsg(msg,err){const st=document.getElementById('submitstatus');if(st){st.className='submit-status show'+(err?' err':'');st.textContent=msg;st.scrollIntoView({behavior:'smooth',block:'center'})}}
+ if(sb)sb.onclick=async()=>{if(sb.disabled)return;
+  for(let i=0;i<steps.length;i++){cur=i;if(!validStep()){show(i);return}}
+  build();const c=window.HOWIMADE1K||{};
+  if(!c.supabaseUrl||!c.supabaseAnonKey){submitMsg('Submission database is not connected yet. Download or copy your packet and attach your short screen video.',true);return}
+  sb.disabled=true;sb.textContent='Submitting…';
+  try{const db=await supa();
+   const {data:{user}}=await db.auth.getUser(); // signed-out returns AuthSessionMissing error + no user: that means redirect to Google, not fail
+   if(!user){sb.textContent='Redirecting to Google sign-in…';
+    try{sessionStorage.setItem('howimade1k-awaiting-auth','1')}catch(e){}
+    const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/submit/'}});
+    if(error)throw error;return}
+   const extra={builder:val('builder'),role:val('role'),tagline:val('tagline'),model:val('model'),revperiod:val('revperiod'),provider:val('provider'),proof_type:proofKind(),proof_link:val('proof'),proof_file_name:proofFile?proofFile.name:'',proof_file_size:proofFile?proofFile.size:0,launch:val('launch'),firstsale:val('firstsale'),monthlycost:val('monthlycost'),pricing:val('pricing'),customers:val('customers'),team:val('team'),first10:val('first10'),buildstory:val('buildstory'),social:val('social'),email:val('email')};
+   Object.assign(extra,await proofPayload(db,user));
+   const baseSlug=title().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);
+   let lastErr=null;
+   for(let attempt=0;attempt<4;attempt++){
+    const slug=attempt===0?baseSlug:baseSlug+'-'+Math.random().toString(36).slice(2,8);
+    const row={author_id:user.id,title:title(),slug,product:val('product'),product_url:val('url'),category:val('category'),revenue_usd:amt(),revenue_type:val('revtype'),proof_url:val('proof')||null,cost_to_start:val('cost'),time_to_1k:val('timeline'),tools:val('tools').split(',').map(x=>x.trim()).filter(Boolean),channels:channels(),idea:val('idea'),first_customer:val('first'),what_worked:val('worked'),what_failed:val('failed'),numbers:val('numbers'),advice:val('advice'),status:'pending',proof_status:'pending',submission_data:extra};
+    const {error}=await db.from('case_studies').insert(row);
+    if(!error){lastErr=null;break}
+    lastErr=error;
+    if(!/duplicate|unique|slug/i.test(error.message||''))break;
+   }
+   if(lastErr)throw lastErr;
+   sb.textContent='Submitted ✓ Pending review';
+   submitMsg('Submitted ✓ Your case study is now pending review. We check your short screen video privately — it is never published. You will hear from us at your contact email.',false);
+   try{localStorage.removeItem('howimade1k-draft')}catch(e){}
+   idbProof('del');
+  }catch(e){sb.disabled=false;sb.textContent='Submit case study';
+   submitMsg('Submission failed: '+((e&&e.message)||'please try again')+'. Your draft is still saved on this device — you can also download the packet below.',true)}};
 
 });
 """
@@ -418,6 +512,7 @@ opts="".join(f'<option value="{n}">{n}</option>' for s,n,d in CATS)
 chans=["SEO / Google","X / Twitter","Reddit","Product Hunt","Indie Hackers","YouTube","TikTok / Reels","Newsletter / email","Communities / Discord","App store search","Paid ads","Affiliates / partners","Directories / launch sites","Word of mouth","Cold outreach"]
 checkgrid="".join(f'<label><input type="checkbox" name="channel" value="{c}">{c}</label>' for c in chans)
 body=f"""<div class="wrap hero"><span class="kicker">Builder submission wizard</span><h1>Publish your $1K case study.</h1><p class="lead">Six short steps, about 10 minutes. Specific numbers beat long essays. Your draft autosaves on this device. The only proof we ask for is a short screen-record video showing your result. Screenshots are not accepted. Nothing technical. It is checked privately and never published.</p>
+<div class="proofbox" style="margin:22px 0"><h3>Sign in with Google to submit</h3><p class="hint" style="font-size:14px" id="authstatus">You can fill the wizard first — your draft autosaves. Submitting uses Google sign-in / sign-up (no password), then returns you here with your draft and proof video restored.</p><p style="margin:12px 0 0"><button class="btn" id="googleauth" type="button"><span class="g-dot">G</span>&nbsp; Sign in / sign up with Google</button></p></div>
 <p><strong id="wtitle">Step 1 of 6</strong></p><div class="wizbar"><span></span><span></span><span></span><span></span><span></span><span></span></div>
 <form id="wizard" onsubmit="return false" novalidate>
 <div class="wstep" data-title="Product + result"><h2>1. Your product and your result</h2>
@@ -477,6 +572,7 @@ body=f"""<div class="wrap hero"><span class="kicker">Builder submission wizard</
 <label style="font-weight:600"><input type="checkbox" id="confirm" required style="width:auto;margin-right:8px"> I confirm revenue is over $1,000 online and my screen video shows the real result. *</label>
 <p class="lead">Submit, or download/copy the packet and attach your short screen video. It stays private; the story publishes free with a backlink to your product.</p>
 <textarea id="packet" rows="18" readonly></textarea>
+<div class="submit-status" id="submitstatus" role="status" aria-live="polite"></div>
 <div class="wnav"><button class="btn ghost" data-back type="button">Back</button><span><button class="btn ghost" id="copy" type="button">Copy packet</button> <button class="btn ghost" id="download" type="button">Download packet</button> <button class="btn" id="submitdb" type="button">Submit case study</button></span></div></div>
 </form></div>"""
 urls.append(page("submit","Submit Your $1K Case Study | How I Made 1K Online","Builders over $1,000 online: upload a short screen video of your result, share exact channels and numbers, get visibility and a backlink.",body))
@@ -509,7 +605,155 @@ urls.append(page("faq","FAQ | How I Made 1K Online","Who can publish, the short-
 for slug,title,text in [("about","About","How I Made 1K Online collects builder-written case studies from products that made over $1,000 online. A short screen video of the result is checked privately, stories are free to read, and every builder gets visibility plus a backlink. Real stories start empty rather than inventing revenue; 6 labelled DEMO stories show the format."),("privacy","Privacy","We collect only what you send in a submission packet. Your screen video is checked privately and never published. We do not sell personal data."),("terms","Terms","By submitting you confirm your revenue claim is true, your screen video shows the real result, and you have the right to share the story. We may edit for clarity and reject claims without a short screen video showing over $1K. Published stories remain free to read.")]:
     urls.append(page(slug,f"{title} | How I Made 1K Online",{"about":"Builder-written case studies from products over $1,000 online, checked by short screen video, free to read, backlink per builder.","privacy":"How we handle submissions: your screen video is checked privately, never published, and personal data is never sold.","terms":"Submission terms: confirm your revenue is true and shown in a short screen video; stories publish free to read."}[slug],f'<div class="wrap hero prose"><h1>{title}</h1><p class="lead">{text}</p></div>'))
 urls.append(page("404","Not found | How I Made 1K Online","Page not found. Browse case studies over $1K or publish yours.",'<div class="wrap hero"><h1>That page has not made $1K yet.</h1><p class="lead">It does not exist. Browse case studies or publish yours.</p><p><a class="btn" href="/case-studies/">Browse</a></p></div>',noindex=True))
+
+# ===== ADMIN PANEL (noindex, not in sitemap/nav, RLS/RPC-gated to Rubel only) =====
+ADMIN_JS=r"""
+const $=id=>document.getElementById(id);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
+let db=null,rows=[],filter='pending',query='';
+function msg(t,cls){const m=$('adminmsg');if(!m)return;m.className='admin-msg '+(cls||'');m.textContent=t;m.style.display=t?'':'none'}
+function show(id){['gate','claim','denied','panel'].forEach(x=>{const e=$(x);if(e)e.style.display=x===id?'':'none'})}
+async function client(){if(db)return db;const c=window.HOWIMADE1K||{};
+ if(!window.supabase||!window.supabase.createClient){
+  const parts=await Promise.all([1,2,3].map(i=>fetch('/supabase-part'+i+'.js').then(r=>{if(!r.ok)throw new Error('Could not load database library');return r.arrayBuffer()})));
+  const total=parts.reduce((a,b)=>a+b.byteLength,0),buf=new Uint8Array(total);let off=0;
+  parts.forEach(b=>{buf.set(new Uint8Array(b),off);off+=b.byteLength});
+  (0,eval)(new TextDecoder().decode(buf))}
+ db=window.supabase.createClient(c.supabaseUrl,c.supabaseAnonKey);return db}
+async function signIn(){const d=await client();msg('Redirecting to Google sign-in…');
+ const {error}=await d.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/admin/'}});
+ if(error)msg('Sign-in failed: '+error.message,'err')}
+async function signOut(){const d=await client();await d.auth.signOut();location.reload()}
+function fmtDate(x){return x?new Date(x).toLocaleString():'—'}
+function money(x){const n=Number(x);return isFinite(n)?'$'+n.toLocaleString():'—'}
+async function boot(){
+ const d=await client();
+ const {data:{user}}=await d.auth.getUser();
+ if(!user){show('gate');msg('');return}
+ $('who').textContent='Signed in as '+(user.email||'your Google account');
+ const {data,error}=await d.rpc('admin_status');
+ if(error){show('denied');$('deniedtitle').textContent='Admin setup not finished yet';
+  $('deniedbody').textContent='The secure admin database setup has not been applied yet, so no one can see or approve submissions from here. Run supabase/admin-setup.sql once in the Supabase SQL editor, then reload this page.';
+  msg('Database setup pending: '+error.message,'err');return}
+ const st=Array.isArray(data)?data[0]:data;
+ if(st&&st.is_admin){show('panel');await load();return}
+ if(st&&!st.claimed){show('claim');msg('One-time setup: enter the admin claim code Muse gave you. After this, only this Google account can approve submissions.');return}
+ show('denied');$('deniedtitle').textContent='This account is not the admin';
+ $('deniedbody').textContent='Submissions are private. Only the site owner Google account can view or accept them. Sign out and sign in with the owner account.';
+ msg('Access denied for this account.','err');
+}
+async function claim(){const code=$('claimcode').value.trim();if(!code)return msg('Enter the claim code.','err');
+ const d=await client();$('claimbtn').disabled=true;msg('Claiming admin access…');
+ const {error}=await d.rpc('claim_admin',{p_code:code});
+ $('claimbtn').disabled=false;
+ if(error)return msg('Claim failed: '+error.message,'err');
+ msg('Admin claimed ✓ Loading submissions…','ok');await boot()}
+async function load(){const d=await client();msg('Loading submissions…');
+ const {data,error}=await d.rpc('admin_list_submissions');
+ if(error)return msg('Could not load submissions: '+error.message,'err');
+ rows=data||[];msg('');render()}
+function counts(){const c={pending:0,published:0,rejected:0,all:rows.length};
+ rows.forEach(r=>{if(c[r.status]!==undefined)c[r.status]++});return c}
+function render(){const c=counts();
+ document.querySelectorAll('[data-filter]').forEach(b=>{const f=b.dataset.filter;
+  b.classList.toggle('on',f===filter);b.textContent=f[0].toUpperCase()+f.slice(1)+' ('+(c[f]??0)+')'});
+ const q=query.toLowerCase();
+ const list=rows.filter(r=>(filter==='all'||r.status===filter)&&(!q||JSON.stringify(r).toLowerCase().includes(q)));
+ $('list').innerHTML=list.length?list.map(card).join(''):'<div class="empty"><h2>Nothing here.</h2><p>No '+esc(filter)+' submissions match.</p></div>';
+ document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.id,b.dataset.act,b));
+ document.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>detail(b.dataset.detail,b));
+}
+function card(r){const x=r.submission_data||{};
+ return `<article class="sub-item"><div class="sub-top"><div><span class="pill ${esc(r.status)}">${esc(r.status)}</span>
+ <h3>${esc(r.title)}</h3><p class="sub-meta">${esc(x.builder||'Builder')} · ${esc(r.category)} · submitted ${esc(fmtDate(r.created_at))}</p></div>
+ <strong style="font-size:24px">${esc(money(r.revenue_usd))}</strong></div>
+ <div class="sub-grid"><div class="stat"><strong>${esc(money(r.revenue_usd))}</strong><span>${esc(r.revenue_type||'Revenue')}</span></div>
+ <div class="stat"><strong>${esc(r.time_to_1k||'—')}</strong><span>Time to first $1K</span></div>
+ <div class="stat"><strong>${esc(r.cost_to_start||'—')}</strong><span>Cost to start</span></div>
+ <div class="stat"><strong>${esc(x.customers||'—')}</strong><span>Paying customers</span></div></div>
+ <p class="sub-meta">Product: ${safeUrl(r.product_url)?`<a href="${esc(r.product_url)}" target="_blank" rel="noopener noreferrer">${esc(r.product_url)}</a>`:esc(r.product_url)}
+ ${x.email?` · Contact: <a href="mailto:${esc(x.email)}">${esc(x.email)}</a>`:''}
+ ${x.tagline?`<br>${esc(x.tagline)}`:''}</p>
+ <div id="detail-${esc(r.id)}"></div>
+ <div class="sub-actions"><button class="btn ghost" data-detail="${esc(r.id)}" type="button">Read full story + proof video</button>
+ ${r.status!=='published'?`<button class="btn" data-act="accept" data-id="${esc(r.id)}" type="button">✓ Accept &amp; publish</button>`:''}
+ ${r.status==='published'?`<button class="btn ghost" data-act="unpublish" data-id="${esc(r.id)}" type="button">Unpublish</button>`:''}
+ ${r.status!=='rejected'?`<button class="btn danger" data-act="reject" data-id="${esc(r.id)}" type="button">Reject</button>`:''}
+ </div></article>`}
+async function detail(id,btn){const d=await client();btn.disabled=true;btn.textContent='Loading…';
+ const {data,error}=await d.rpc('admin_get_submission',{p_id:id});
+ btn.disabled=false;btn.textContent='Read full story + proof video';
+ if(error)return msg('Could not load story: '+error.message,'err');
+ const r=Array.isArray(data)?data[0]:data;if(!r)return msg('Submission not found.','err');
+ const x=r.submission_data||{};let proof='';
+ if(x.proof_video_data)proof=`<video class="proof-player" controls playsinline src="${esc(x.proof_video_data)}"></video>`;
+ else if(x.proof_storage_path){const {data:s}=await d.storage.from(x.proof_storage_bucket||'proof').createSignedUrl(x.proof_storage_path,3600);
+  if(s&&s.signedUrl)proof=`<video class="proof-player" controls playsinline src="${esc(s.signedUrl)}"></video>`}
+ const link=safeUrl(r.proof_url||x.proof_link);
+ if(link)proof+=`<p><a class="btn ghost" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Open private proof video link ↗</a></p>`;
+ if(!proof)proof='<p class="admin-msg err">No proof video attached or linked. Do not accept until the builder sends a short screen video.</p>';
+ const sec=(t,v)=>v?`<h4>${esc(t)}</h4><div>${esc(v)}</div>`:'';
+ $('detail-'+id).innerHTML=`<div class="sub-body"><h4>Private proof video (never published)</h4>${proof}
+ ${sec('One-liner',x.tagline)}${sec('Pricing',x.pricing)}${sec('Launch / first sale',[(x.launch||''),(x.firstsale||'')].filter(Boolean).join(' · '))}
+ ${sec('Tools',(r.tools||[]).join(', '))}${sec('Channels',(r.channels||[]).join(', '))}
+ ${sec('First 10 customers',x.first10)}${sec('The idea',r.idea)}${sec('Building it',x.buildstory)}
+ ${sec('First customer',r.first_customer)}${sec('What worked',r.what_worked)}${sec('What failed',r.what_failed)}
+ ${sec('Numbers',r.numbers)}${sec('Lessons + advice',r.advice)}
+ ${x.social&&safeUrl(x.social)?`<h4>Builder social</h4><div><a href="${esc(x.social)}" target="_blank" rel="noopener noreferrer">${esc(x.social)}</a></div>`:''}
+ </div>`}
+async function act(id,action,btn){const labels={accept:'Accept and publish this story?',reject:'Reject this submission?',unpublish:'Unpublish this story (back to pending)?'};
+ if(!confirm(labels[action]))return;
+ const d=await client();btn.disabled=true;msg('Saving…');
+ const {error}=await d.rpc('admin_set_status',{p_id:id,p_action:action});
+ if(error){btn.disabled=false;return msg('Failed: '+error.message,'err')}
+ msg(action==='accept'?'Accepted ✓ Story is published.':action==='reject'?'Rejected.':'Unpublished — back to pending.','ok');
+ await load()}
+document.addEventListener('DOMContentLoaded',()=>{
+ $('signin').onclick=signIn;$('signout').onclick=signOut;$('signout2').onclick=signOut;$('signout3').onclick=signOut;
+ $('claimbtn').onclick=claim;$('refresh').onclick=load;
+ document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;render()});
+ $('search').addEventListener('input',e=>{query=e.target.value;render()});
+ boot().catch(e=>msg('Admin failed to load: '+(e.message||e),'err'));
+});
+"""
+admin_body="""<div class="admin-shell">
+<div class="admin-head"><div><span class="kicker">Private · owner only</span><h1>Admin — submissions</h1>
+<p class="lead" style="margin:0">Go through each story, watch the private proof video, then Accept or Reject.</p>
+<p class="hint" id="who"></p></div><button class="btn ghost" id="signout" type="button">Sign out</button></div>
+<div class="admin-msg" id="adminmsg" role="status" aria-live="polite" style="display:none"></div>
+
+<div class="admin-card center" id="gate" style="display:none"><span class="tag">Secure admin</span>
+<h2 style="margin-top:14px">Sign in to review submissions</h2>
+<p>Only the site owner's Google account can see pending stories, private proof videos and contact details. Everyone else is denied by the database, not just this page.</p>
+<button class="btn" id="signin" type="button"><span class="g-dot">G</span>&nbsp; Sign in with Google</button></div>
+
+<div class="admin-card center" id="claim" style="display:none"><span class="tag">One-time setup</span>
+<h2 style="margin-top:14px">Claim admin access</h2>
+<p>Enter the one-time claim code Muse gave you. This locks admin to this Google account permanently. The code stops working after one use.</p>
+<label for="claimcode">Admin claim code</label><input id="claimcode" autocomplete="off" placeholder="H1K-…">
+<button class="btn" id="claimbtn" type="button">Claim admin access</button>
+<button class="btn ghost" id="signout2" type="button">Sign out</button></div>
+
+<div class="admin-card center" id="denied" style="display:none"><span class="tag">Private</span>
+<h2 style="margin-top:14px" id="deniedtitle">Access denied</h2><p id="deniedbody"></p>
+<button class="btn ghost" id="signout3" type="button">Sign out</button></div>
+
+<div id="panel" style="display:none">
+<div class="admin-tabs"><button data-filter="pending" type="button">Pending</button><button data-filter="published" type="button">Published</button><button data-filter="rejected" type="button">Rejected</button><button data-filter="all" type="button">All</button></div>
+<div class="admin-tools"><input id="search" type="search" placeholder="Search product, builder, category…" aria-label="Search submissions"><button class="btn ghost" id="refresh" type="button">Refresh</button></div>
+<div class="sub-list" id="list"><div class="empty"><h2>Loading…</h2></div></div>
+</div></div><script src="/admin.js" defer></script>"""
+page("admin","Admin | How I Made 1K Online","Private owner-only admin panel for reviewing case study submissions.",admin_body,noindex=True)
+open(os.path.join(ROOT,"admin.js"),"w").write(ADMIN_JS)
+
 open(os.path.join(ROOT,"style.css"),"w").write(CSS);open(os.path.join(ROOT,"app.js"),"w").write(JS)
+_vendor=os.path.expanduser("~/workspace/howimade1k/supabase-js.umd.js")
+if os.path.exists(_vendor):
+    _data=open(_vendor,"rb").read(); _n=3; _sz=(len(_data)+_n-1)//_n
+    for _i in range(_n): open(os.path.join(ROOT,f"supabase-part{_i+1}.js"),"wb").write(_data[_i*_sz:(_i+1)*_sz])
+    _old=os.path.join(ROOT,"supabase.js")
+    if os.path.exists(_old): os.remove(_old)
 FAVICON_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12b76a"/><stop offset="1" stop-color="#027a48"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="17" fill="url(#g)"/><path d="M20 13h24v31l-4-3-4 3-4-3-4 3-4-3-4 3z" fill="#fff"/><path d="M25 21h14M25 27h9" stroke="#d0d5dd" stroke-width="3" stroke-linecap="round"/><path d="M25 39l5-6 4 4 6-8" fill="none" stroke="#027a48" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M35 29h6v6" fill="none" stroke="#027a48" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="47" cy="47" r="11" fill="#101828" stroke="#fbfaf7" stroke-width="3"/><text x="47" y="51.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="10.5" font-weight="900" fill="#32d583">1K</text></svg>'
 open(os.path.join(ROOT,"favicon.svg"),"w").write(FAVICON_SVG)
 open(os.path.join(ROOT,"logo.svg"),"w").write(FAVICON_SVG)
@@ -536,7 +780,7 @@ try:
 except Exception as e: print("icon",e)
 today=datetime.date.today().isoformat()
 AI_BOTS=["Googlebot","Bingbot","DuckDuckBot","Applebot","OAI-SearchBot","ChatGPT-User","GPTBot","Claude-SearchBot","Claude-User","ClaudeBot","PerplexityBot","Perplexity-User","Google-Extended","Applebot-Extended","meta-externalagent","CCBot","Amazonbot","Bytespider","cohere-ai","YouBot"]
-robots="User-agent: *\nAllow: /\n\n"+"\n".join(f"User-agent: {b}\nAllow: /\n" for b in AI_BOTS)+f"\nSitemap: {BASE}/sitemap.xml\n"
+robots="User-agent: *\nAllow: /\nDisallow: /admin/\n\n"+"\n".join(f"User-agent: {b}\nAllow: /\n" for b in AI_BOTS)+f"\nSitemap: {BASE}/sitemap.xml\n"
 open(os.path.join(ROOT,"robots.txt"),"w").write(robots)
 indexable=[u for u in urls if "/404" not in u and "/case-studies/demo-" not in u]
 sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"<url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in indexable)+"</urlset>"
@@ -588,7 +832,9 @@ vj={"trailingSlash":True,"headers":[
  {"source":"/(.*)","headers":[{"key":"X-Content-Type-Options","value":"nosniff"},{"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"},{"key":"X-Frame-Options","value":"SAMEORIGIN"},{"key":"Permissions-Policy","value":"camera=(), microphone=(), geolocation=()"}]},
  {"source":"/llms.txt","headers":[{"key":"Content-Type","value":"text/plain; charset=utf-8"}]},
  {"source":"/llms-full.txt","headers":[{"key":"Content-Type","value":"text/plain; charset=utf-8"}]},
- {"source":"/(style.css|app.js|config.js)","headers":[{"key":"Cache-Control","value":"public, max-age=3600, stale-while-revalidate=86400"}]},
+ {"source":"/admin/(.*)","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow"},{"key":"Cache-Control","value":"no-store"}]},
+ {"source":"/(style.css|app.js|admin.js|config.js)","headers":[{"key":"Cache-Control","value":"public, max-age=3600, stale-while-revalidate=86400"}]},
+ {"source":"/supabase-part(1|2|3).js","headers":[{"key":"Cache-Control","value":"public, max-age=604800"}]},
  {"source":"/(og.png|logo.svg|favicon.svg|favicon.ico|icon-192.png|icon-512.png|apple-touch-icon.png)","headers":[{"key":"Cache-Control","value":"public, max-age=604800, immutable"}]}]}
 open(os.path.join(ROOT,"vercel.json"),"w").write(json.dumps(vj,indent=1))
 key=hashlib.md5(b"howimade1k.online").hexdigest()

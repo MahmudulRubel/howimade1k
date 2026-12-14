@@ -41,11 +41,33 @@
    ]
   },
   {
-   "source": "/(style.css|app.js|config.js)",
+   "source": "/admin/(.*)",
+   "headers": [
+    {
+     "key": "X-Robots-Tag",
+     "value": "noindex, nofollow"
+    },
+    {
+     "key": "Cache-Control",
+     "value": "no-store"
+    }
+   ]
+  },
+  {
+   "source": "/(style.css|app.js|admin.js|config.js)",
    "headers": [
     {
      "key": "Cache-Control",
      "value": "public, max-age=3600, stale-while-revalidate=86400"
+    }
+   ]
+  },
+  {
+   "source": "/supabase-part(1|2|3).js",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=604800"
     }
    ]
   },
