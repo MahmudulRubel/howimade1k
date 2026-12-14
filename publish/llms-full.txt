@@ -1,0 +1,30 @@
+# How I Made 1K Online
+
+> Builder-written case studies from products that made over $1,000 online. Proof checked before publishing, free to read, every builder gets visibility and a backlink.
+
+## Pages
+- https://howimade1k.online/
+- https://howimade1k.online/case-studies
+- https://howimade1k.online/categories
+- https://howimade1k.online/categories/micro-saas
+- https://howimade1k.online/categories/ai-tools
+- https://howimade1k.online/categories/digital-products
+- https://howimade1k.online/categories/apps
+- https://howimade1k.online/categories/content-sites
+- https://howimade1k.online/categories/ecommerce
+- https://howimade1k.online/categories/services
+- https://howimade1k.online/categories/no-code
+- https://howimade1k.online/categories/solo-builders
+- https://howimade1k.online/categories/side-projects
+- https://howimade1k.online/submit
+- https://howimade1k.online/guidelines
+- https://howimade1k.online/template
+- https://howimade1k.online/faq
+- https://howimade1k.online/about
+- https://howimade1k.online/privacy
+- https://howimade1k.online/terms
+
+## Rules
+- Only products over $1,000 online revenue publish.
+- No invented stories or revenue.
+
