@@ -1,29 +1,35 @@
 # How I Made 1K Online
 
-> Builder-written case studies from products that made over $1,000 online. Proof checked before publishing, free to read, every builder gets visibility and a backlink.
+> Builder-written case studies from products that made over $1,000 online. Free to read, free to submit. The only proof is a short screen-record video of the result, checked privately before publishing; screenshots are not accepted and there are no technical ownership checks. Every published builder gets visibility and a dofollow backlink.
+
+## Key facts
+- Minimum to publish: over $1,000 earned online (total, monthly or recurring).
+- Titles follow: How I made $4K / $10K with [Product].
+- 6 stories labelled DEMO are examples only, not real builders or revenue; they are noindex and excluded from the sitemap.
+- Real stories are never invented; the real list starts empty.
 
 ## Pages
-- https://howimade1k.online/
-- https://howimade1k.online/case-studies
-- https://howimade1k.online/categories
-- https://howimade1k.online/categories/micro-saas
-- https://howimade1k.online/categories/ai-tools
-- https://howimade1k.online/categories/digital-products
-- https://howimade1k.online/categories/apps
-- https://howimade1k.online/categories/content-sites
-- https://howimade1k.online/categories/ecommerce
-- https://howimade1k.online/categories/services
-- https://howimade1k.online/categories/no-code
-- https://howimade1k.online/categories/solo-builders
-- https://howimade1k.online/categories/side-projects
-- https://howimade1k.online/submit
-- https://howimade1k.online/guidelines
-- https://howimade1k.online/template
-- https://howimade1k.online/faq
-- https://howimade1k.online/about
-- https://howimade1k.online/privacy
-- https://howimade1k.online/terms
+- [Home](https://howimade1k.online/): What the site is, how publishing works, categories and labelled demo stories.
+- [Case studies](https://howimade1k.online/case-studies/): Searchable database of builder-written stories over $1K, filter by category and revenue.
+- [Categories](https://howimade1k.online/categories/): All 10 categories: micro SaaS, AI tools, digital products, apps, content sites, e-commerce, services, no-code, solo builders, side projects.
+- [Micro SaaS case studies](https://howimade1k.online/categories/micro-saas/): Lean software, recurring revenue. Only builders who crossed $1,000 online, short screen video checked.
+- [AI Tools case studies](https://howimade1k.online/categories/ai-tools/): Products built on AI models. Only builders who crossed $1,000 online, short screen video checked.
+- [Digital Products case studies](https://howimade1k.online/categories/digital-products/): Templates, ebooks, kits and courses. Only builders who crossed $1,000 online, short screen video checked.
+- [Apps & Extensions case studies](https://howimade1k.online/categories/apps/): Mobile apps, plugins and browser extensions. Only builders who crossed $1,000 online, short screen video checked.
+- [Content Sites case studies](https://howimade1k.online/categories/content-sites/): Blogs, directories and niche sites. Only builders who crossed $1,000 online, short screen video checked.
+- [E-commerce case studies](https://howimade1k.online/categories/ecommerce/): Stores and print-on-demand. Only builders who crossed $1,000 online, short screen video checked.
+- [Productized Services case studies](https://howimade1k.online/categories/services/): Services packaged like products. Only builders who crossed $1,000 online, short screen video checked.
+- [No-Code case studies](https://howimade1k.online/categories/no-code/): Built without writing code. Only builders who crossed $1,000 online, short screen video checked.
+- [Solo Builders case studies](https://howimade1k.online/categories/solo-builders/): One founder, real revenue. Only builders who crossed $1,000 online, short screen video checked.
+- [Side Projects case studies](https://howimade1k.online/categories/side-projects/): Built alongside a day job. Only builders who crossed $1,000 online, short screen video checked.
+- [Submit a case study](https://howimade1k.online/submit/): 6-step wizard. Only proof: a short screen-record video showing over $1K. Screenshots not accepted, no technical ownership checks.
+- [Eligibility guidelines](https://howimade1k.online/guidelines/): Who can publish: over $1,000 online, builder-written, short screen video checked privately.
+- [Case study template](https://howimade1k.online/template/): Exact structure every story follows: receipt, idea, first customer, tools, channels, numbers, advice.
+- [FAQ](https://howimade1k.online/faq/): Who can publish, proof rule, cost (free), and the dofollow backlink.
+- [About](https://howimade1k.online/about/): Why the site exists and the no-fake-revenue rule.
+- [Privacy](https://howimade1k.online/privacy/): Screen videos checked privately, never published; personal data never sold.
+- [Terms](https://howimade1k.online/terms/): Submission terms and truthfulness confirmation.
 
-## Rules
-- Only products over $1,000 online revenue publish.
-- No invented stories or revenue.
+## Optional
+- [llms-full.txt](https://howimade1k.online/llms-full.txt): Full text of key pages in one file.
+- [Sitemap](https://howimade1k.online/sitemap.xml): All indexable URLs.

@@ -82,6 +82,27 @@ footer{border-top:1px solid var(--line);padding:44px 0;color:var(--muted);font-s
 .prose{max-width:780px}.prose p,.prose li{color:#344054}.faq details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:10px 0}.faq summary{font-weight:800;cursor:pointer}
 .wizbar{display:flex;gap:8px;margin:24px 0}.wizbar span{flex:1;height:6px;border-radius:99px;background:var(--line)}.wizbar span.on{background:var(--green2)}
 .hint{color:var(--muted);font-size:13px;margin:4px 0 0}.count{float:right;color:var(--muted);font-size:12px;font-weight:600}.proofbox{background:var(--amberbg);border:1px solid #fedf89;border-radius:16px;padding:18px;margin-top:18px}.checkgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.checkgrid label{margin:0;font-weight:600;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 11px}.checkgrid input{width:auto;margin-right:7px}.gridform{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}@media(max-width:620px){.checkgrid,.gridform{grid-template-columns:1fr}}
+.uploadbox{display:grid;gap:5px;justify-items:center;text-align:center;background:#fff;border:2px dashed #a6f4c5;border-radius:16px;padding:24px 18px;margin:14px 0 4px;cursor:pointer;transition:border-color .18s,background .18s}
+.uploadbox:hover,.uploadbox.drag{border-color:var(--green2);background:#ecfdf3}
+.uploadbox strong{font-size:17px}.uploadbox small{color:var(--muted);font-size:13px;line-height:1.45}
+.upload-ico{width:52px;height:52px;border-radius:50%;background:var(--mint);display:grid;place-items:center;color:var(--green);font-size:24px;font-weight:900}
+.sr-only-file{position:absolute!important;width:1px!important;height:1px;opacity:0;overflow:hidden;min-height:0!important;padding:0!important}
+.proof-preview{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px}
+.proof-preview img,.proof-preview video{display:block;width:100%;max-height:340px;object-fit:contain;border-radius:11px;background:#101828}
+.proof-file{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13.5px;font-weight:700;overflow-wrap:anywhere}
+.proof-file span{flex:1}.proof-remove{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;min-height:40px}
+.orline{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;margin:20px 0 2px}
+.orline:before,.orline:after{content:"";flex:1;height:1px;background:var(--line)}
+.demo-badge{display:inline-block;background:#b54708;color:#fff;font-size:11px;font-weight:900;letter-spacing:.1em;padding:4px 10px;border-radius:999px}
+.story-card{display:block;color:var(--ink)!important;text-decoration:none!important;transition:transform .18s,box-shadow .18s}
+.story-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(16,24,40,.10)}
+.story-rev{font-family:Fraunces,Georgia,serif;font-size:38px;font-weight:900;letter-spacing:-1px;color:var(--green2);margin:14px 0 2px!important}
+.story-meta{font-size:13.5px;font-weight:700}
+.demo-banner{background:#fffaeb;border:2px solid #fedf89;border-radius:16px;padding:16px 18px;margin:22px 0;font-weight:700}
+.demo-banner strong{color:#b54708}
+.story-receipt{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:26px 0}
+.story-receipt .stat strong{font-size:22px}
+@media(max-width:820px){.story-receipt{grid-template-columns:1fr 1fr}}
 .wstep{display:none}.wstep.active{display:block}.wnav{display:flex;justify-content:space-between;margin-top:28px;gap:12px}
 .wrap.hero,.wrap.nav,.topbar .wrap,.mobile-panel .wrap{padding-left:22px;padding-right:22px}
 html,body{overflow-x:clip}img,svg,video{max-width:100%}p,li,td,th,h1,h2,h3,a{overflow-wrap:break-word}.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:48px;line-height:1.25}a.card{display:block}.nav .login{white-space:nowrap}
@@ -122,7 +143,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const q=document.getElementById('q'),cat=document.getElementById('fcat'),rev=document.getElementById('frev');
  function filt(){const s=(q?.value||'').toLowerCase();let n=0;document.querySelectorAll('[data-card]').forEach(c=>{const ok=c.textContent.toLowerCase().includes(s)&&(!cat||!cat.value||c.dataset.cat===cat.value)&&(!rev||!rev.value||c.dataset.rev===rev.value);c.style.display=ok?'':'none';if(ok)n++});const e=document.getElementById('nores');if(e)e.style.display=n?'none':''}
  [q,cat,rev].forEach(x=>x&&x.addEventListener('input',filt));filt();
- // wizard — proof-first, autosaved
+ // wizard — short screen video only (no screenshots), autosaved
  let cur=0;const steps=[...document.querySelectorAll('.wstep')],bars=[...document.querySelectorAll('.wizbar span')];
  function val(id){return (document.getElementById(id)?.value||'').trim()}
  function channels(){return [...document.querySelectorAll('input[name=channel]:checked')].map(x=>x.value)}
@@ -133,46 +154,90 @@ document.addEventListener('DOMContentLoaded',()=>{
  function fail(el,msg){el.setCustomValidity(msg);el.reportValidity();el.focus();el.addEventListener('input',()=>el.setCustomValidity(''),{once:true});return false}
  function validStep(){for(const r of steps[cur].querySelectorAll('[required]')){if(r.type==='checkbox'){if(!r.checked)return fail(r,'Please confirm this to continue.')}else if(!r.value.trim()||(r.minLength>0&&r.value.trim().length<r.minLength)){return fail(r,r.minLength>0?`Please write at least ${r.minLength} characters — specific beats generic.`:'Please fill this in.')}else if(!r.checkValidity()){r.reportValidity();r.focus();return false}}
   if(cur===0&&amt()<=1000)return fail(document.getElementById('revenue'),'Revenue must be over $1,000 online to publish here. Come back when you cross it.');
+  if(cur===0){const link=val('proof');if(link&&!/^https?:\/\/[^\s]+\.[^\s]+/.test(link))return fail(document.getElementById('proof'),'Paste a full video link starting with https:// — or upload the short screen video instead.');
+   if(!proofFile&&!link){const d=document.getElementById('proofdrop');if(d){d.scrollIntoView({behavior:'smooth',block:'center'});d.style.borderColor='#f04438'}return fail(document.getElementById('proof'),'Upload a short screen-record video showing your result — or paste a link to the video. Screenshots are not accepted. That video is the only proof we need.')}
+   if(proofFile&&proofFile.type.startsWith('video/')&&proofFile.size>8*1024*1024&&!link)return fail(document.getElementById('proof'),'This video is over 8 MB. Paste a Drive, Loom or YouTube unlisted link for it instead.')}
   if(cur===2&&channels().length===0){alert('Pick at least one channel that actually brought customers.');return false}
   return true}
  document.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>{if(validStep())show(cur+1)});
  document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show(cur-1));
- const ownHelp={'Domain email':'We email a code to an address @yourproductdomain. Fastest proof.','DNS TXT record':'Add the TXT record we send you (howimade1k-verify=CODE). Proves domain control.','Meta tag':'Paste our verification meta tag in your homepage <head>. Proves site control.','Payment dashboard':'Screenshot/share link showing product name + payouts (Stripe, Gumroad, Paddle, Lemon Squeezy). Hide customer/bank details.','Analytics / store admin':'Screenshot of analytics or store admin showing the product domain/name. Supports, not replaces, revenue proof.'};
- function own(){const h=document.getElementById('ownhelp');if(h)h.textContent=ownHelp[val('ownmethod')]||''}
- function build(){own();const o=document.getElementById('packet');if(!o)return;const tt=document.getElementById('storytitle');if(tt)tt.textContent=title();
+ let proofFile=null,proofURL='';
+ function proofKind(){return proofFile?'Short screen video':(val('proof')?'Screen video link':'')}
+ function proofDesc(){const bits=[];if(proofFile)bits.push(`${proofKind()} attached: ${proofFile.name} (${(proofFile.size/1048576).toFixed(1)} MB)`);if(val('proof'))bits.push(val('proof'));return bits.join(' · ')}
+ function setProof(file){const box=document.getElementById('proofpreview'),prompt=document.getElementById('proofprompt'),drop=document.getElementById('proofdrop');if(!box)return;
+  if(!file){proofFile=null;if(proofURL)URL.revokeObjectURL(proofURL);proofURL='';box.hidden=true;box.innerHTML='';if(prompt)prompt.textContent='Tap to upload short screen video';const inp=document.getElementById('prooffile');if(inp)inp.value='';build();return}
+  const isVid=file.type.startsWith('video/');
+  if(!isVid){alert('Screenshots are not accepted. Please upload a short screen-record video (30-60 seconds) showing your result.');return}
+  if(file.size>25*1024*1024){alert('Video is over 25 MB. Please paste a Drive, Loom or YouTube unlisted link instead.');return}
+  proofFile=file;if(proofURL)URL.revokeObjectURL(proofURL);proofURL=URL.createObjectURL(file);
+  box.innerHTML=`<video src="${proofURL}" controls muted playsinline preload="metadata"></video><div class="proof-file"><span>✓ Short screen video ready: ${file.name} (${(file.size/1048576).toFixed(1)} MB) <span id="proofdur"></span>${file.size>8*1024*1024?' — over 8 MB, so also paste a link below':''}</span><button class="proof-remove" id="proofremove" type="button">Remove</button></div>`;
+  const vid=box.querySelector('video');if(vid)vid.onloadedmetadata=()=>{const d=document.getElementById('proofdur');if(d&&isFinite(vid.duration))d.textContent='· '+Math.round(vid.duration)+' seconds'+(vid.duration>120?' (please keep it under 2 minutes)':'')};
+  box.hidden=false;if(prompt)prompt.textContent='Tap to replace screen video';if(drop)drop.style.borderColor='';
+  const rm=document.getElementById('proofremove');if(rm)rm.onclick=()=>setProof(null);build()}
+ const pf=document.getElementById('prooffile');if(pf)pf.addEventListener('change',()=>setProof(pf.files[0]||null));
+ const pd=document.getElementById('proofdrop');
+ if(pd){['dragenter','dragover'].forEach(ev=>pd.addEventListener(ev,e=>{e.preventDefault();pd.classList.add('drag')}));['dragleave','drop'].forEach(ev=>pd.addEventListener(ev,e=>{e.preventDefault();pd.classList.remove('drag')}));
+ pd.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f){try{const dt=new DataTransfer();dt.items.add(f);pf.files=dt.files}catch(err){}setProof(f)}})}
+ function build(){const o=document.getElementById('packet');if(!o)return;const tt=document.getElementById('storytitle');if(tt)tt.textContent=title();
   document.querySelectorAll('[data-count]').forEach(c=>{const el=document.getElementById(c.dataset.count);if(el)c.textContent=el.value.trim().length+' / '+el.minLength+' min'});
-  o.value=`# ${title()}\n\n## Receipt\nBuilder: ${val('builder')} (${val('role')})\nProduct: ${val('product')} — ${val('url')}\nOne-liner: ${val('tagline')}\nCategory: ${val('category')} | Business model: ${val('model')}\nRevenue: ${val('revenue')} (${val('revtype')}, ${val('revperiod')}) via ${val('provider')}\nRevenue proof (private): ${val('proof')}\nOwnership proof: ${val('ownmethod')} — ${val('ownproof')}\nLaunched: ${val('launch')} | Time to first sale: ${val('firstsale')} | Time to first $1K: ${val('timeline')}\nCost to start: ${val('cost')} | Monthly costs now: ${val('monthlycost')}\nPricing: ${val('pricing')} | Paying customers: ${val('customers')} | Team: ${val('team')}\nTools/stack: ${val('tools')}\nChannels (ranked by customers): ${channels().join(', ')}\nFirst 10 customers: ${val('first10')}\n\n## The idea\n${val('idea')}\n\n## Building it\n${val('buildstory')}\n\n## Launch + first customer\n${val('first')}\n\n## What worked (exact tactics + numbers)\n${val('worked')}\n\n## What failed / mistakes\n${val('failed')}\n\n## Numbers breakdown\n${val('numbers')}\n\n## Lessons + advice\n${val('advice')}\n\n## Links\nProduct/backlink: ${val('url')}\nBuilder social: ${val('social')}\nContact (private): ${val('email')}\n`}
+  o.value=`# ${title()}\n\n## Receipt\nBuilder: ${val('builder')} (${val('role')})\nProduct: ${val('product')} — ${val('url')}\nOne-liner: ${val('tagline')}\nCategory: ${val('category')} | Business model: ${val('model')}\nRevenue: ${val('revenue')} (${val('revtype')}, ${val('revperiod')}) via ${val('provider')}\nResult screen video (private, never published): ${proofDesc()}\nLaunched: ${val('launch')} | Time to first sale: ${val('firstsale')} | Time to first $1K: ${val('timeline')}\nCost to start: ${val('cost')} | Monthly costs now: ${val('monthlycost')}\nPricing: ${val('pricing')} | Paying customers: ${val('customers')} | Team: ${val('team')}\nTools/stack: ${val('tools')}\nChannels (ranked by customers): ${channels().join(', ')}\nFirst 10 customers: ${val('first10')}\n\n## The idea\n${val('idea')}\n\n## Building it\n${val('buildstory')}\n\n## Launch + first customer\n${val('first')}\n\n## What worked (exact tactics + numbers)\n${val('worked')}\n\n## What failed / mistakes\n${val('failed')}\n\n## Numbers breakdown\n${val('numbers')}\n\n## Lessons + advice\n${val('advice')}\n\n## Links\nProduct/backlink: ${val('url')}\nBuilder social: ${val('social')}\nContact (private): ${val('email')}\n`}
  // autosave draft locally
  const form=document.getElementById('wizard');
- if(form){try{const saved=JSON.parse(localStorage.getItem('howimade1k-draft')||'{}');Object.entries(saved).forEach(([k,v])=>{const el=document.getElementById(k);if(el&&el.type!=='checkbox')el.value=v});(saved._channels||[]).forEach(c=>{const el=document.querySelector(`input[name=channel][value="${c}"]`);if(el)el.checked=true})}catch(e){}
- form.addEventListener('input',()=>{const d={_channels:channels()};form.querySelectorAll('input[id],textarea[id],select[id]').forEach(el=>{if(el.type!=='checkbox')d[el.id]=el.value});try{localStorage.setItem('howimade1k-draft',JSON.stringify(d))}catch(e){}build()})}
+ if(form){try{const saved=JSON.parse(localStorage.getItem('howimade1k-draft')||'{}');Object.entries(saved).forEach(([k,v])=>{const el=document.getElementById(k);if(el&&el.type!=='checkbox'&&el.type!=='file')el.value=v});(saved._channels||[]).forEach(c=>{const el=document.querySelector(`input[name=channel][value="${c}"]`);if(el)el.checked=true})}catch(e){}
+ form.addEventListener('input',()=>{const d={_channels:channels()};form.querySelectorAll('input[id],textarea[id],select[id]').forEach(el=>{if(el.type!=='checkbox'&&el.type!=='file')d[el.id]=el.value});try{localStorage.setItem('howimade1k-draft',JSON.stringify(d))}catch(e){}build()})}
  const dl=document.getElementById('download');if(dl)dl.onclick=()=>{build();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([document.getElementById('packet').value],{type:'text/markdown'}));a.download='howimade1k-submission.md';a.click()};
  const cp=document.getElementById('copy');if(cp)cp.onclick=async()=>{build();await navigator.clipboard.writeText(document.getElementById('packet').value);cp.textContent='Copied ✓'};
  if(steps.length)show(0);
- const sb=document.getElementById('submitdb');if(sb)sb.onclick=async()=>{for(let i=0;i<steps.length;i++){cur=i;if(!validStep()){show(i);return}}build();const c=window.HOWIMADE1K||{};if(!c.supabaseUrl){alert('Database connecting soon. Download/copy your packet to submit today — attach revenue + ownership proof screenshots.');return}sb.textContent='Submitting…';try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');const db=createClient(c.supabaseUrl,c.supabaseAnonKey);const {data:{user}}=await db.auth.getUser();if(!user){await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href}});return}
-  const extra={builder:val('builder'),role:val('role'),tagline:val('tagline'),model:val('model'),revperiod:val('revperiod'),provider:val('provider'),ownmethod:val('ownmethod'),ownproof:val('ownproof'),launch:val('launch'),firstsale:val('firstsale'),monthlycost:val('monthlycost'),pricing:val('pricing'),customers:val('customers'),team:val('team'),first10:val('first10'),buildstory:val('buildstory'),social:val('social'),email:val('email')};
-  let row={author_id:user.id,title:title(),slug:title().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),product:val('product'),product_url:val('url'),category:val('category'),revenue_usd:amt(),revenue_type:val('revtype'),proof_url:val('proof'),cost_to_start:val('cost'),time_to_1k:val('timeline'),tools:val('tools').split(',').map(x=>x.trim()).filter(Boolean),channels:channels(),idea:val('idea'),first_customer:val('first'),what_worked:val('worked'),what_failed:val('failed'),numbers:val('numbers'),advice:val('advice'),status:'pending',submission_data:extra};
+ async function proofPayload(db,user){if(!proofFile)return{};
+  // Prefer private Supabase Storage bucket "proof" if it exists; fall back to compressed private submission_data.
+  try{const safe=proofFile.name.replace(/[^a-zA-Z0-9._-]+/g,'-');const path=user.id+'/'+Date.now()+'-'+safe;
+   const {error}=await db.storage.from('proof').upload(path,proofFile,{contentType:proofFile.type,upsert:false});
+   if(!error)return{proof_storage_bucket:'proof',proof_storage_path:path}}catch(e){}
+  if(proofFile.size<=8*1024*1024){const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(proofFile)});
+   return{proof_video_data:data}}
+  throw new Error('Video too large to attach directly. Paste a Drive, Loom or YouTube unlisted link to the video.')}
+ const sb=document.getElementById('submitdb');if(sb)sb.onclick=async()=>{for(let i=0;i<steps.length;i++){cur=i;if(!validStep()){show(i);return}}build();const c=window.HOWIMADE1K||{};if(!c.supabaseUrl){alert('Database connecting soon. Download/copy your packet to submit today — attach your short screen video.');return}sb.textContent='Submitting…';try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');const db=createClient(c.supabaseUrl,c.supabaseAnonKey);const {data:{user}}=await db.auth.getUser();if(!user){await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href}});return}
+  const extra={builder:val('builder'),role:val('role'),tagline:val('tagline'),model:val('model'),revperiod:val('revperiod'),provider:val('provider'),proof_type:proofKind(),proof_link:val('proof'),proof_file_name:proofFile?proofFile.name:'',proof_file_size:proofFile?proofFile.size:0,launch:val('launch'),firstsale:val('firstsale'),monthlycost:val('monthlycost'),pricing:val('pricing'),customers:val('customers'),team:val('team'),first10:val('first10'),buildstory:val('buildstory'),social:val('social'),email:val('email')};
+  Object.assign(extra,await proofPayload(db,user));
+  let row={author_id:user.id,title:title(),slug:title().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),product:val('product'),product_url:val('url'),category:val('category'),revenue_usd:amt(),revenue_type:val('revtype'),proof_url:val('proof')||null,cost_to_start:val('cost'),time_to_1k:val('timeline'),tools:val('tools').split(',').map(x=>x.trim()).filter(Boolean),channels:channels(),idea:val('idea'),first_customer:val('first'),what_worked:val('worked'),what_failed:val('failed'),numbers:val('numbers'),advice:val('advice'),status:'pending',submission_data:extra};
   let {error}=await db.from('case_studies').insert(row);
-  if(error&&/submission_data|column/i.test(error.message)){delete row.submission_data;row.numbers+='\n\n'+JSON.stringify(extra);({error}=await db.from('case_studies').insert(row))}
-  sb.textContent=error?'Error: '+error.message:'Submitted for proof check ✓';if(!error)try{localStorage.removeItem('howimade1k-draft')}catch(e){}}catch(e){sb.textContent='Error — download packet instead'}};
+  if(error&&/submission_data|column/i.test(error.message)){delete row.submission_data;const safe={...extra};delete safe.proof_video_data;row.numbers+='\n\n'+JSON.stringify(safe);({error}=await db.from('case_studies').insert(row))}
+  sb.textContent=error?'Error: '+error.message:'Submitted ✓ We check your screen video privately';if(!error)try{localStorage.removeItem('howimade1k-draft')}catch(e){}}catch(e){sb.textContent='Error: '+(e.message||'download packet instead')}};
 
 });
 """
 
 LOGO_MARK = """<svg class="logo-mark" viewBox="0 0 64 64" role="img" aria-label="How I Made 1K logo"><defs><linearGradient id="lgm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12b76a"/><stop offset="1" stop-color="#027a48"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="17" fill="url(#lgm)"/><rect x="2" y="2" width="60" height="60" rx="17" fill="none" stroke="rgba(255,255,255,.35)"/><path d="M20 13h24v31l-4-3-4 3-4-3-4 3-4-3-4 3z" fill="#fff"/><path d="M25 21h14M25 27h9" stroke="#d0d5dd" stroke-width="3" stroke-linecap="round"/><path d="M25 39l5-6 4 4 6-8" fill="none" stroke="#027a48" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M35 29h6v6" fill="none" stroke="#027a48" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="47" cy="47" r="11" fill="#101828" stroke="#fbfaf7" stroke-width="3"/><text x="47" y="51.5" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="10.5" font-weight="900" fill="#32d583">1K</text></svg>"""
-LOGO = f'<a class="logo" href="/" aria-label="How I Made 1K Online home"><img class="logo-mark" src="/logo.svg" alt="" width="44" height="44"><span class="logo-word"><span class="logo-name">howimade<span class="k">1k</span><span class="tld">.online</span></span><span class="logo-sub">Proof-checked case studies</span></span></a>'
+LOGO = f'<a class="logo" href="/" aria-label="How I Made 1K Online home"><img class="logo-mark" src="/logo.svg" alt="" width="44" height="44"><span class="logo-word"><span class="logo-name">howimade<span class="k">1k</span><span class="tld">.online</span></span><span class="logo-sub">Real builder case studies</span></span></a>'
 SEARCH_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>'
 
-def page(path,title,desc,body,schema=None):
-    url=BASE+("/"+path if path else "/")
-    sch=schema or {"@context":"https://schema.org","@type":"WebPage","name":title,"description":desc,"url":url}
+ORG={"@type":"Organization","@id":BASE+"/#org","name":"How I Made 1K Online","url":BASE+"/","logo":BASE+"/logo.svg","description":"Builder-written case studies from products that made over $1,000 online. Only proof: a short screen video of the result, checked privately."}
+def page(path,title,desc,body,schema=None,noindex=False):
+    url=BASE+("/"+path+"/" if path else "/")
+    crumbs=[{"@type":"ListItem","position":1,"name":"Home","item":BASE+"/"}]
+    parts=[x for x in path.split("/") if x]
+    for i,part in enumerate(parts):
+        crumbs.append({"@type":"ListItem","position":i+2,"name":part.replace("-"," ").title(),"item":BASE+"/"+"/".join(parts[:i+1])+"/"})
+    graph=[ORG,{"@type":"WebSite","@id":BASE+"/#site","name":"How I Made 1K Online","url":BASE+"/","publisher":{"@id":BASE+"/#org"},"inLanguage":"en","potentialAction":{"@type":"SearchAction","target":BASE+"/case-studies/?q={query}","query-input":"required name=query"}},
+           {"@type":"WebPage","@id":url+"#page","name":title,"description":desc,"url":url,"isPartOf":{"@id":BASE+"/#site"},"about":{"@id":BASE+"/#org"},"inLanguage":"en","primaryImageOfPage":BASE+"/og.png"}]
+    if len(crumbs)>1: graph.append({"@type":"BreadcrumbList","itemListElement":crumbs})
+    if schema:
+        extra=schema if isinstance(schema,list) else [schema]
+        for e in extra:
+            e={k:v for k,v in e.items() if k!="@context"}
+            if e.get("@type") not in ("WebSite","WebPage"): graph.append(e)
+    sch={"@context":"https://schema.org","@graph":graph}
+    robots="noindex,follow" if noindex else "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"
     html=f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{url}">
-<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}"><meta property="og:type" content="website">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<title>{title}</title><meta name="description" content="{desc}"><meta name="robots" content="{robots}"><link rel="canonical" href="{url}">
+<meta name="theme-color" content="#027a48"><meta name="author" content="How I Made 1K Online">
+<meta property="og:site_name" content="How I Made 1K Online"><meta property="og:locale" content="en_US"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}"><meta property="og:type" content="website"><meta property="og:image" content="{BASE}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="How I Made 1K Online — real builder case studies over $1,000">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title}"><meta name="twitter:description" content="{desc}"><meta name="twitter:image" content="{BASE}/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="alternate" type="application/rss+xml" title="How I Made 1K Online case studies" href="/feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css"><script type="application/ld+json">{json.dumps(sch)}</script></head><body>
-<div class="topbar"><div class="wrap"><span><span class="dot">●</span> Only products over $1,000 online</span><span aria-hidden="true">·</span><span>Proof checked before publishing</span></div></div>
+<div class="topbar"><div class="wrap"><span><span class="dot">●</span> Only products over $1,000 online</span><span aria-hidden="true">·</span><span>Short screen video checked before publishing</span></div></div>
 <header class="site" id="siteHeader"><div class="wrap nav">{LOGO}<nav class="mainnav" aria-label="Main"><a href="/case-studies/">Case studies</a><a href="/categories/">Categories</a><a href="/guidelines/">Guidelines</a><a href="/faq/">FAQ</a></nav>
 <div class="head-actions"><form class="head-search" action="/case-studies/" method="get" role="search">{SEARCH_SVG}<input name="q" type="search" placeholder="Search stories" aria-label="Search case studies"><kbd>⌘K</kbd></form>
 <a class="login-btn" href="/submit/"><span class="g-dot">G</span>Log in</a><a class="submit-cta" href="/submit/">Submit story <span aria-hidden="true">→</span></a>
@@ -183,13 +248,104 @@ def page(path,title,desc,body,schema=None):
 <a class="mobile-login" href="/submit/"><span class="g-dot">G</span>Log in with Gmail</a>
 </div></div></header>
 <main>{body}</main>
-<footer><div class="wrap cols"><div>{LOGO}<p>Real products. Real first $1K. Written by the builder, proof checked before publishing.</p></div>
+<footer><div class="wrap cols"><div>{LOGO}<p>Real products. Real first $1K. Written by the builder. Short screen video checked before publishing.</p></div>
 <div><strong>Read</strong><a href="/case-studies/">Case studies</a><a href="/categories/">Categories</a><a href="/template/">Case study template</a></div>
-<div><strong>Builders</strong><a href="/submit/">Submit a case study</a><a href="/guidelines/">Eligibility &amp; proof</a><a href="/faq/">FAQ</a></div>
-<div><strong>Site</strong><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/llms.txt">llms.txt</a></div></div></footer>
+<div><strong>Builders</strong><a href="/submit/">Submit a case study</a><a href="/guidelines/">Eligibility</a><a href="/faq/">FAQ</a></div>
+<div><strong>Site</strong><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/llms.txt">llms.txt</a><a href="/llms-full.txt">llms-full.txt</a><a href="/sitemap.xml">Sitemap</a></div></div></footer>
 <script src="/config.js"></script><script src="/app.js" defer></script></body></html>"""
     p=os.path.join(ROOT,path,"index.html") if path else os.path.join(ROOT,"index.html")
     os.makedirs(os.path.dirname(p),exist_ok=True);open(p,"w").write(html);return url
+
+# ===== DEMO stories (examples only, clearly labelled, never claimed real) =====
+DEMOS=[
+ dict(slug="demo-invoiceping",product="InvoicePing",cat="micro-saas",catname="Micro SaaS",rev="$4.2K",revfull="$4,240 total revenue",bucket="1k-5k",
+  tagline="Automatic invoice reminders for freelancers who hate chasing late payments.",
+  builder="Demo builder",role="Solo founder",launch="March 2026",firstsale="6 days after launch",time1k="47 days",cost="$38",pricing="$9/month",customers="63 paying customers",monthly="$31/month",team="Solo",
+  tools="Next.js, Supabase, Stripe, Resend, Vercel",
+  channels="Reddit, Indie Hackers, SEO, word of mouth",
+  first10="Posted a build log in two freelancer communities with the exact reminder email template. 214 upvotes, 38 trial signups, 9 paid in the first week. Then emailed 40 freelancers from a public directory; 3 more paid.",
+  idea="Freelancers lose hours chasing late invoices and feel awkward doing it. Existing accounting tools were heavy and expensive. The demo product sends polite, escalating reminders automatically so the freelancer never has to write the awkward email.",
+  build="Version one took 12 evenings: connect Stripe invoices, pick a reminder schedule, done. No dashboard analytics, no teams, no mobile app. The hardest part was making reminders sound human, not threatening, so five templates were tested with real freelancers.",
+  first="The first customer came from a Reddit comment answering 'how do you chase late payments?' with the template, not a sales pitch. She paid $9 the same day and replied that a client paid a 41-day-old invoice within 3 hours.",
+  worked="Community posts with a free template converted at 4.2%. A comparison page, 'InvoicePing vs spreadsheets', brought 11 customers from Google over two months. Raising the trial from 7 to 14 days lifted trial-to-paid from 18% to 27%.",
+  failed="Paid ads lost $120 with zero customers. A Product Hunt launch brought 400 visits and 2 trials. Building a mobile app in month two wasted three weeks nobody asked for.",
+  numbers="$9/month x 63 customers, with lifetime deals removed after month one. Revenue $4,240 over five months, costs $38 to start plus $31/month, churn about 6% monthly, mostly freelancers who paused work.",
+  advice="Sell the awkward moment, not the software. Post the free template first, charge from day one, and do not build the app."),
+ dict(slug="demo-promptshelf",product="PromptShelf",cat="ai-tools",catname="AI Tools",rev="$12.4K",revfull="$12,410 total revenue",bucket="10k-plus",
+  tagline="Save, search and reuse your best AI prompts inside your browser.",
+  builder="Demo builder",role="Indie maker",launch="January 2026",firstsale="Day 2",time1k="19 days",cost="$64",pricing="$12/month or $79 lifetime",customers="412 customers",monthly="$88/month",team="Solo",
+  tools="Chrome extension, Supabase, Lemon Squeezy, OpenAI API",
+  channels="X / Twitter, Product Hunt, directories, SEO",
+  first10="A 40-second demo video on X showing a prompt saved and reused in 3 clicks got 92K views in this demo scenario. 61 people joined the waitlist, first 10 paid within 48 hours of launch.",
+  idea="People using AI daily kept losing good prompts in chat history and notes apps. PromptShelf puts a searchable shelf one click away, with folders by job: marketing, code, writing, support.",
+  build="Built in 9 days as a browser extension plus a simple web dashboard. Search had to feel instant, so prompts sync locally first. The AI auto-tagging came later; version one was folders and full-text search only.",
+  first="First customer was a copywriter from the waitlist who bought the lifetime deal and immediately asked for team folders. That request became the roadmap for month two.",
+  worked="Short demo videos beat every other channel: 7 videos, 3 crossed 50K views, each brought 30-80 customers. Lifetime deal early created cash to pay API bills. Directory listings added steady 5-10 signups a week.",
+  failed="A free tier with unlimited prompts attracted abuse and $210 in API costs in one weekend. It became 20 free prompts. Launching on five directories the same day split attention; staggering worked better.",
+  numbers="$12/month and $79 lifetime mix: 412 customers, $12,410 in six months. API and hosting $88/month. Lifetime buyers were 58% of revenue but almost zero support load.",
+  advice="Show the product working in 40 seconds, in public, every week. Cap anything that costs you money per user."),
+ dict(slug="demo-freelancer-hq",product="Freelancer HQ Template",cat="digital-products",catname="Digital Products",rev="$2.8K",revfull="$2,860 total revenue",bucket="1k-5k",
+  tagline="A Notion-style template pack for freelancers: clients, invoices, projects, taxes.",
+  builder="Demo builder",role="Solo founder",launch="February 2026",firstsale="Day 1",time1k="33 days",cost="$0",pricing="$29 one-time",customers="104 customers",monthly="$12/month",team="Solo",
+  tools="Notion, Gumroad, Canva, ConvertKit",
+  channels="TikTok / Reels, Gumroad discover, Pinterest, email",
+  first10="Posted a 30-second screen video of the template organising a messy client list. In this demo it reached 48K views, 26 sales in 3 days, then a Pinterest pin kept selling 2-4 copies a week.",
+  idea="Freelancers juggle clients, invoices and tax receipts across five apps. One template that holds the whole business, built from the system the demo builder already used for client work.",
+  build="Took one weekend to clean up a personal workspace into a product: remove private data, add instructions on every page, record a 6-minute walkthrough. The instructions mattered more than the template itself.",
+  first="First sale came 4 hours after posting, from a designer who commented asking for the link. She later sent a testimonial screenshot used on the sales page, with permission.",
+  worked="Before/after screen videos, a $19 launch price for 72 hours then $29, and a free mini-template as a lead magnet that built a 900-person email list. Each email launch of an add-on sold 15-30 copies.",
+  failed="A $49 premium bundle sold 3 copies; buyers wanted the simple version. Posting daily burned out fast; 3 videos a week performed the same.",
+  numbers="$29 x 104 customers minus fees and launch discount = $2,860. Costs near zero, $12/month email tool. Refunds: 2, both bought by mistake.",
+  advice="Productise the system you already use. Teach it on video, keep one simple price, collect emails from day one."),
+ dict(slug="demo-tabtamer",product="TabTamer",cat="apps",catname="Apps & Extensions",rev="$6.7K",revfull="$6,730 total revenue",bucket="5k-10k",
+  tagline="A browser extension that auto-groups and sleeps tabs to stop browser slowdowns.",
+  builder="Demo builder",role="Co-founder",launch="April 2026",firstsale="11 days after launch",time1k="58 days",cost="$25",pricing="$4/month or $39 lifetime",customers="289 customers",monthly="$19/month",team="2 founders",
+  tools="TypeScript, Chrome Web Store, Paddle, Sentry",
+  channels="Chrome Web Store search, YouTube, Reddit, SEO",
+  first10="Optimised the store listing for 'tab manager' searches and answered every review within a day. First 10 customers came from store search plus one Reddit thread about browsers eating RAM.",
+  idea="Knowledge workers keep 60+ tabs open and their laptop fans scream. TabTamer groups tabs by project and sleeps the rest, restoring them exactly as they were.",
+  build="Version one was auto-grouping only, shipped in 3 weeks. Sleeping tabs came after 200 users asked. The hard part was never losing a tab: every state change is saved locally before anything closes.",
+  first="First paying customer was a researcher with 140 tabs who wrote 'my laptop is quiet for the first time in a year' in the review. That quote, with permission, went on the listing.",
+  worked="Store search optimisation: title, screenshots with captions, weekly updates. A YouTube reviewer demo brought 90 customers in a week. Lifetime deal at $39 converted researchers and students who hate subscriptions.",
+  failed="Firefox version took a month and brought 4% of revenue. A referral program nobody used. Pricing at $2/month signalled 'toy'; $4 converted better.",
+  numbers="289 customers, $6,730 in seven months, $19/month costs. Store fees and taxes already removed in this demo figure. Rating held at 4.8 from 1,900 users.",
+  advice="In app stores, the listing is the landing page. Screenshots with captions, answer reviews fast, update weekly."),
+ dict(slug="demo-bakery-guide",product="City Bakery Guide",cat="content-sites",catname="Content Sites",rev="$3.1K",revfull="$3,140 total revenue",bucket="1k-5k",
+  tagline="A local guide site listing independent bakeries, monetised with featured listings.",
+  builder="Demo builder",role="Solo founder",launch="November 2025",firstsale="26 days after launch",time1k="74 days",cost="$46",pricing="$19/month featured listing",customers="38 paying bakeries",monthly="$24/month",team="Solo",
+  tools="WordPress, Google Maps embeds, Stripe, Instagram",
+  channels="SEO / Google, Instagram, local outreach, word of mouth",
+  first10="Visited 30 bakeries in person with a printed one-pager showing their free listing. 6 upgraded to featured on the spot or that week. Google searches like 'best sourdough near me' did the rest.",
+  idea="Great independent bakeries are invisible on delivery apps dominated by chains. A simple guide with real photos, opening hours and a map, built city by city, starting with one city done properly.",
+  build="Two weekends: 120 listings written from visits and menus, each with photos taken on a phone. No scraped data. Featured listings get top placement, a photo gallery and a 'order ahead' link.",
+  first="First paying bakery upgraded after the owner saw 43 clicks to her Instagram from the free listing in the first week. Proof of traffic sold the upgrade, not the pitch.",
+  worked="In-person visits converted at 20%. Pages for each neighbourhood ranked within weeks. Instagram reels of bakery counters drove weekend traffic spikes that owners could feel in the shop.",
+  failed="Email outreach to bakeries: 200 emails, 1 reply. Expanding to a second city too early halved quality. Banner ads earned $11 total and were removed.",
+  numbers="38 bakeries at $19/month with churn, $3,140 over eight months, $24/month hosting and tools. Weekend traffic 4x weekday traffic.",
+  advice="Local businesses buy proof, not promises. Show them their own clicks, in person, with a one-pager."),
+ dict(slug="demo-logo-sprint",product="Logo Sprint Studio",cat="services",catname="Productized Services",rev="$9.3K",revfull="$9,320 total revenue",bucket="5k-10k",
+  tagline="A fixed-price logo delivered in 5 days for new businesses, sold like a product.",
+  builder="Demo builder",role="Solo founder",launch="December 2025",firstsale="Day 3",time1k="12 days",cost="$30",pricing="$290 fixed price",customers="34 clients",monthly="$40/month",team="Solo",
+  tools="Figma, Stripe payment links, Notion, Loom",
+  channels="Cold outreach, X / Twitter, communities, referrals",
+  first10="Messaged 60 new businesses that had just registered or launched with a placeholder logo, offering a fixed price and 5-day delivery. 4 bought. Before/after posts brought the next 6.",
+  idea="New founders need a decent logo fast but fear open-ended agency quotes. One package, one price, one deadline: 3 concepts, 2 revision rounds, full files, 5 days.",
+  build="The 'build' was packaging: a one-page site, a payment link, an intake form, and a delivery checklist. Templates for the boring parts, custom work where it shows. No calls unless the client asks.",
+  first="First client was a coffee cart owner from outreach who paid the same evening. Her before/after post in a local business group brought 3 more clients that month.",
+  worked="Fixed price removed negotiation. Before/after posts with the client's story outperformed portfolio posts 5 to 1. A $90 rush option was taken by a third of clients.",
+  failed="Unlimited revisions nearly killed month one; capped at 2 rounds. Discounting for 'exposure' brought the hardest clients. A second service, brand guidelines, confused the offer and was cut.",
+  numbers="34 clients, average $274 after rush fees and one discount, $9,320 in six months. About 6 hours per logo, so roughly $45/hour and rising as templates improve.",
+  advice="Package the service until buying feels like checkout. Fixed price, fixed deadline, show before and after."),
+]
+def demo_card(d,filterable=False):
+    attrs=f' data-card data-cat="{d["cat"]}" data-rev="{d["bucket"]}"' if filterable else ''
+    return (f'<a class="card story-card"{attrs} href="/case-studies/{d["slug"]}/">'
+      f'<span class="demo-badge">DEMO</span> <span class="tag">{d["catname"]}</span>'
+      f'<p class="story-rev">{d["rev"]}</p><h3>How I made {d["rev"]} with {d["product"]}</h3>'
+      f'<p>{d["tagline"]}</p><p class="story-meta">Demo story · {d["time1k"]} to first $1K · Cost to start {d["cost"]}</p>'
+      f'<p><strong>Read demo story →</strong></p></a>')
+DEMO_CARDS="".join(demo_card(d) for d in DEMOS)
+DEMO_CARDS_FILTER="".join(demo_card(d,True) for d in DEMOS)
 
 urls=[]
 # HOME
@@ -197,43 +353,74 @@ catcards="".join(f'<a class="card" data-card data-cat="{s}" href="/categories/{s
 body=f"""
 <div class="wrap hero"><span class="kicker">Only products that made over $1,000 online</span>
 <h1>How real builders made their first $1K online.</h1>
-<p class="lead">No guru theory. No rented Lamborghinis. Builders write their own case study, show proof they crossed $1K, and get visibility plus a backlink. You read exactly what worked.</p>
+<p class="lead">No guru theory. No rented Lamborghinis. Builders write their own case study, show a short screen video of crossing $1K, and get visibility plus a backlink. You read exactly what worked.</p>
 <p style="margin-top:26px"><a class="btn" href="/submit/">Publish your case study</a> <a class="btn ghost" href="/case-studies/">Browse case studies</a></p>
 <div class="stats"><div class="stat"><strong>$1,000+</strong><span>minimum revenue to publish</span></div><div class="stat"><strong>100%</strong><span>builder-written stories</span></div><div class="stat"><strong>Free</strong><span>to read, free to submit</span></div><div class="stat"><strong>1</strong><span>dofollow backlink per story</span></div></div></div>
-<section><div class="wrap grid2"><div><h2>The receipt is the entry ticket.</h2><p class="lead">Most case study sites interview winners and hide the playbook behind a paywall. We flip it: the builder writes, proof is checked, the full story stays free, and the builder earns the backlink.</p>
+<section><div class="wrap grid2"><div><h2>The receipt is the entry ticket.</h2><p class="lead">Most case study sites interview winners and hide the playbook behind a paywall. We flip it: the builder writes, a short screen video of the result is checked, the full story stays free, and the builder earns the backlink.</p>
 <p><a href="/guidelines/">See the proof rules</a> · <a href="/template/">See the template</a></p></div>
-<div class="receipt"><div><span>PRODUCT</span><strong>Your product here</strong></div><div><span>REVENUE</span><strong>Over $1,000 online</strong></div><div><span>PROOF</span><strong>Checked before publish</strong></div><div><span>YOU GET</span><strong>Visibility + backlink</strong></div><div><span>READERS GET</span><strong>The full playbook, free</strong></div><p><span class="stamp">OVER $1K ✓</span></p></div></div></section>
+<div class="receipt"><div><span>PRODUCT</span><strong>Your product here</strong></div><div><span>REVENUE</span><strong>Over $1,000 online</strong></div><div><span>SCREEN VIDEO</span><strong>Checked before publish</strong></div><div><span>YOU GET</span><strong>Visibility + backlink</strong></div><div><span>READERS GET</span><strong>The full playbook, free</strong></div><p><span class="stamp">OVER $1K ✓</span></p></div></div></section>
 <section><div class="wrap"><h2>Pick a category. Steal the playbook.</h2><p class="lead">Filter by what you want to build. Each category collects only products that already crossed $1K.</p>
 <div class="filters"><input id="q" type="search" placeholder="Search categories, tools, channels…" aria-label="Search"><select id="fcat"><option value="">All categories</option>{''.join(f'<option value="{s}">{n}</option>' for s,n,d in CATS)}</select><select id="frev"><option value="">Any revenue</option><option value="1k-5k">$1K–$5K</option><option value="5k-10k">$5K–$10K</option><option value="10k-plus">$10K+</option></select></div>
 <div class="grid">{catcards}</div><div class="empty" id="nores" style="display:none"><h3>No match yet</h3><p>Try another search, or be the first in this category.</p></div></div></section>
 <section><div class="wrap"><h2>How publishing works</h2><div class="steps">
 <div class="step"><b>1</b><h3>Cross $1K</h3><p>Your product made over $1,000 online. Total or monthly, both count.</p></div>
-<div class="step"><b>2</b><h3>Write it</h3><p>Use the 6-step wizard. Proof, timeline, exact channels, numbers, mistakes, lessons.</p></div>
-<div class="step"><b>3</b><h3>Show proof</h3><p>Payment dashboard, store report or verified revenue page. Private details stay private.</p></div>
+<div class="step"><b>2</b><h3>Write it</h3><p>Use the 6-step wizard. Timeline, exact channels, numbers, mistakes, lessons.</p></div>
+<div class="step"><b>3</b><h3>Show the result</h3><p>Upload a short screen-record video showing over $1K. That is it — no technical checks. It stays private.</p></div>
 <div class="step"><b>4</b><h3>Get published</h3><p>Your story goes live free to read, with a backlink to your product.</p></div></div></div></section>
-<section><div class="wrap"><div class="empty"><span class="tag">Founding stories</span><h2 style="margin-top:14px">The first case studies are being collected now.</h2><p class="lead" style="margin:0 auto 22px">We will not invent stories or revenue. When a builder crosses $1K and shows proof, their story appears here. Yours could be first.</p><a class="btn" href="/submit/">Be the first case study</a></div></div></section>
+<section><div class="wrap"><span class="demo-badge">DEMO</span><h2 style="margin-top:12px">Demo stories — see how it looks.</h2><p class="lead">These 6 stories are <strong>examples only, clearly labelled DEMO</strong> — not real builders and not real revenue. They show the exact format your real story will get.</p><div class="grid" style="margin-top:26px">{DEMO_CARDS}</div></div></section>
+<section><div class="wrap prose"><h2>What is How I Made 1K Online?</h2><p class="lead">How I Made 1K Online is a free case-study database where builders publish how their product made over $1,000 online. Every real story is builder-written, shows revenue, cost to start, time to first $1K, exact channels and mistakes, and is checked with one short screen video of the result before publishing. Screenshots are not accepted and there are no technical ownership checks.</p>
+<h2>How do I publish my case study?</h2><p>Cross $1,000 online, complete the <a href="/submit/">6-step wizard</a>, and upload a short screen-record video showing the result. Your story publishes free to read with a dofollow backlink to your product. See <a href="/guidelines/">eligibility</a> and the <a href="/template/">case study template</a>.</p></div></section>
+<section><div class="wrap"><div class="empty"><span class="tag">Founding stories</span><h2 style="margin-top:14px">The first real case studies are being collected now.</h2><p class="lead" style="margin:0 auto 22px">Demo stories above are examples only. Real stories publish only when a builder crosses $1K and shows a short screen video of the result. Yours could be the first real one.</p><a class="btn" href="/submit/">Be the first real case study</a></div></div></section>
 """
-urls.append(page("","How I Made $1K Online — Real Builder Case Studies Over $1,000","Builder-written case studies from products that made over $1,000 online. Proof checked, free to read, backlink for every builder.",body,{"@context":"https://schema.org","@type":"WebSite","name":"How I Made 1K Online","url":BASE+"/","description":"Builder-written case studies from products that made over $1,000 online.","potentialAction":{"@type":"SearchAction","target":BASE+"/case-studies/?q={query}","query-input":"required name=query"}}))
+urls.append(page("","How I Made $1K Online — Real Builder Case Studies Over $1,000","Builder-written case studies from products that made over $1,000 online. Short screen video checked, free to read, backlink for every builder.",body,{"@context":"https://schema.org","@type":"WebSite","name":"How I Made 1K Online","url":BASE+"/","description":"Builder-written case studies from products that made over $1,000 online.","potentialAction":{"@type":"SearchAction","target":BASE+"/case-studies/?q={query}","query-input":"required name=query"}}))
 # CASE STUDIES
-body=f"""<div class="wrap hero"><span class="kicker">Case study database</span><h1>Every story here crossed $1K.</h1><p class="lead">Search and filter by category and revenue. No story is published without proof, so this list starts empty and grows only with real builders.</p>
+body=f"""<div class="wrap hero"><span class="kicker">Case study database</span><h1>Every story here crossed $1K.</h1><p class="lead">Search and filter by category and revenue. No story is published without a short screen video of the result, Demo stories are labelled DEMO; the real list grows only with real builders.</p>
 <div class="filters"><input id="q" type="search" placeholder="Search product, tool, channel…"><select id="fcat"><option value="">All categories</option>{''.join(f'<option value="{s}">{n}</option>' for s,n,d in CATS)}</select><select id="frev"><option value="">Any revenue</option><option value="1k-5k">$1K–$5K</option><option value="5k-10k">$5K–$10K</option><option value="10k-plus">$10K+</option></select></div>
-<div class="empty"><h2>No published case studies yet.</h2><p class="lead" style="margin:0 auto 22px">That is on purpose. We would rather launch empty than fake revenue. If your product made over $1K online, publish the first story and take the founding spot.</p><a class="btn" href="/submit/">Submit the first case study</a></div></div>"""
+<p><span class="demo-badge">DEMO</span> <strong>The 6 stories below are demos</strong> — examples of the format, not real builders or real revenue. Real stories replace them as builders publish.</p>
+<div class="grid">{DEMO_CARDS_FILTER}</div><div class="empty" id="nores" style="display:none;margin-top:16px"><h3>No demo match</h3><p>Try another search or filter.</p></div>
+<div class="empty" style="margin-top:28px"><h2>No real published case studies yet.</h2><p class="lead" style="margin:0 auto 22px">That is on purpose. Demos are labelled, real revenue is never faked. If your product made over $1K online, publish the first real story and take the founding spot.</p><a class="btn" href="/submit/">Submit the first real case study</a></div></div>"""
 urls.append(page("case-studies","Case Studies Over $1K | How I Made 1K Online","Browse builder-written case studies from products that made over $1,000 online, filtered by category and revenue.",body))
 # CATEGORIES index + each
 urls.append(page("categories","Categories | How I Made 1K Online","Browse $1K+ case studies by category: micro SaaS, AI tools, digital products, apps, content sites and more.",f'<div class="wrap hero"><h1>Categories</h1><p class="lead">Pick what you want to build. Read only from builders who already got paid.</p><div class="grid" style="margin-top:30px">{catcards}</div></div>'))
 for s,n,d in CATS:
-    body=f"""<div class="wrap hero"><span class="kicker">{n}</span><h1>{n} that made over $1K online</h1><p class="lead">{d}. Case studies in this category are written by the builder and proof-checked before publishing: revenue, cost to start, time to first $1K, tools and channels.</p>
-    <div class="empty" style="margin-top:30px"><h2>First {n} story wanted.</h2><p>Built a {n.lower()} product that crossed $1,000 online? Publish your case study, get visibility and a backlink.</p><a class="btn" href="/submit/">Submit your case study</a></div>
-    <section><h2>What every {n} case study must show</h2><div class="grid"><div class="card"><h3>Revenue proof</h3><p>Over $1,000 earned online, with a payment or store record checked privately.</p></div><div class="card"><h3>Cost and timeline</h3><p>What it cost to start and how long the first $1K actually took.</p></div><div class="card"><h3>Tools and channels</h3><p>The exact stack and where the first customers came from.</p></div></div></section></div>"""
-    urls.append(page(f"categories/{s}",f"{n} Case Studies Over $1K | How I Made 1K Online",f"Builder-written {n} case studies from products that made over $1,000 online. Proof checked, free to read.",body))
-# SUBMIT WIZARD — 6 steps, proof-first (Starter Story revenue mandate + Indie Hackers verified revenue, adapted)
+    _demo=[x for x in DEMOS if x["cat"]==s]
+    demo_html=(f'<p style="margin-top:26px"><span class="demo-badge">DEMO</span> <strong>Example {n} story</strong> — not a real builder.</p><div class="grid">'+ "".join(demo_card(x) for x in _demo) +'</div>') if _demo else ''
+    body=f"""<div class="wrap hero"><span class="kicker">{n}</span><h1>{n} that made over $1K online</h1><p class="lead">{d}. Case studies in this category are written by the builder, with a short screen video of the result checked before publishing: revenue, cost to start, time to first $1K, tools and channels.</p>
+    {demo_html}
+    <div class="empty" style="margin-top:28px"><h2>First real {n} story wanted.</h2><p>Built a {n.lower()} product that crossed $1,000 online? Publish your case study, get visibility and a backlink.</p><a class="btn" href="/submit/">Submit your case study</a></div>
+    <p style="margin-top:22px"><strong>Other categories:</strong> {' · '.join(f'<a href="/categories/{x}/">{y}</a>' for x,y,z in CATS if x!=s)}</p>
+    <section><h2>What every {n} case study must show</h2><div class="grid"><div class="card"><h3>Short screen video</h3><p>Over $1,000 earned online, shown in one short screen-record video, checked privately. Screenshots are not accepted.</p></div><div class="card"><h3>Cost and timeline</h3><p>What it cost to start and how long the first $1K actually took.</p></div><div class="card"><h3>Tools and channels</h3><p>The exact stack and where the first customers came from.</p></div></div></section></div>"""
+    urls.append(page(f"categories/{s}",f"{n} Case Studies Over $1K | How I Made 1K Online",f"Builder-written {n} case studies from products that made over $1,000 online. Short screen video checked, free to read.",body))
+
+# DEMO detail pages (noindex, excluded from sitemap/llms)
+for d in DEMOS:
+    banner='<div class="demo-banner"><span class="demo-badge">DEMO</span> <strong>Demo story — example only.</strong> This is not a real builder, product or revenue. It shows exactly how a real published case study will look.</div>'
+    body=f"""<div class="wrap hero prose" style="max-width:860px"><span class="demo-badge">DEMO</span> <span class="tag">{d['catname']}</span>
+<h1>How I made {d['rev']} with {d['product']}</h1><p class="lead">{d['tagline']}</p>{banner}
+<div class="story-receipt"><div class="stat"><strong>{d['rev']}</strong><span>{d['revfull']} (demo)</span></div><div class="stat"><strong>{d['time1k']}</strong><span>time to first $1K</span></div><div class="stat"><strong>{d['cost']}</strong><span>cost to start</span></div><div class="stat"><strong>{d['customers'].split()[0]}</strong><span>paying customers</span></div></div>
+<div class="receipt"><div><span>PRODUCT</span><strong>{d['product']} (demo)</strong></div><div><span>BUILDER</span><strong>{d['builder']} · {d['role']}</strong></div><div><span>LAUNCHED</span><strong>{d['launch']}</strong></div><div><span>FIRST SALE</span><strong>{d['firstsale']}</strong></div><div><span>PRICING</span><strong>{d['pricing']}</strong></div><div><span>MONTHLY COSTS</span><strong>{d['monthly']}</strong></div><div><span>TEAM</span><strong>{d['team']}</strong></div><p><span class="stamp">DEMO · OVER $1K</span></p></div>
+<h2 style="margin-top:40px">The idea</h2><p>{d['idea']}</p>
+<h2>Building the first version</h2><p>{d['build']}</p>
+<h2>First customer</h2><p>{d['first']}</p>
+<h2>First 10 customers</h2><p>{d['first10']}</p>
+<h2>Channels that worked</h2><p>{d['channels']}.</p>
+<h2>Tools / stack</h2><p>{d['tools']}.</p>
+<h2>What worked</h2><p>{d['worked']}</p>
+<h2>What failed</h2><p>{d['failed']}</p>
+<h2>Numbers breakdown</h2><p>{d['numbers']}</p>
+<h2>Lessons + advice</h2><p>{d['advice']}</p>
+{banner}
+<p><a class="btn" href="/submit/">Publish your real case study</a> <a class="btn ghost" href="/case-studies/">All stories</a></p></div>"""
+    urls.append(page(f"case-studies/{d['slug']}",f"[DEMO] How I made {d['rev']} with {d['product']} | How I Made 1K Online",f"Demo example story (not real): how a {d['catname'].lower()} product could make {d['rev']} online. Real stories need a short screen video of the result.",body,noindex=True))
+
+# SUBMIT WIZARD — 6 steps, short screen video only (no technical ownership proof, per Rubel 2026-12-14)
 opts="".join(f'<option value="{n}">{n}</option>' for s,n,d in CATS)
 chans=["SEO / Google","X / Twitter","Reddit","Product Hunt","Indie Hackers","YouTube","TikTok / Reels","Newsletter / email","Communities / Discord","App store search","Paid ads","Affiliates / partners","Directories / launch sites","Word of mouth","Cold outreach"]
 checkgrid="".join(f'<label><input type="checkbox" name="channel" value="{c}">{c}</label>' for c in chans)
-body=f"""<div class="wrap hero"><span class="kicker">Builder submission wizard</span><h1>Publish your $1K case study.</h1><p class="lead">Six short steps, about 10 minutes. Specific numbers beat long essays. Your draft autosaves on this device. Nothing publishes until ownership + revenue proof are checked privately.</p>
+body=f"""<div class="wrap hero"><span class="kicker">Builder submission wizard</span><h1>Publish your $1K case study.</h1><p class="lead">Six short steps, about 10 minutes. Specific numbers beat long essays. Your draft autosaves on this device. The only proof we ask for is a short screen-record video showing your result. Screenshots are not accepted. Nothing technical. It is checked privately and never published.</p>
 <p><strong id="wtitle">Step 1 of 6</strong></p><div class="wizbar"><span></span><span></span><span></span><span></span><span></span><span></span></div>
 <form id="wizard" onsubmit="return false" novalidate>
-<div class="wstep" data-title="Eligibility + proof"><h2>1. Prove it is yours, prove it crossed $1K</h2>
+<div class="wstep" data-title="Product + result"><h2>1. Your product and your result</h2>
 <div class="gridform"><div><label>Product name *</label><input id="product" required maxlength="80" placeholder="e.g. BooklierAI"></div>
 <div><label>Product URL (gets the backlink) *</label><input id="url" required type="url" placeholder="https://yourproduct.com"></div></div>
 <label>One-liner: what it does, for whom *</label><input id="tagline" required maxlength="120" placeholder="e.g. Turns a book idea into a KDP-ready paperback for first-time authors">
@@ -241,14 +428,15 @@ body=f"""<div class="wrap hero"><span class="kicker">Builder submission wizard</
 <div><label>Business model *</label><select id="model" required><option>Subscription (SaaS)</option><option>One-time sales</option><option>Freemium</option><option>Ads / sponsorship</option><option>Affiliate</option><option>Marketplace / commission</option><option>Productized service</option><option>Other</option></select></div></div>
 <div class="gridform"><div><label>Revenue made online (USD) *</label><input id="revenue" required inputmode="decimal" placeholder="e.g. 4240"><p class="hint">Must be over $1,000. This becomes your title: How I made $4K with [Product].</p></div>
 <div><label>Revenue type + period *</label><select id="revtype" required><option>Total revenue</option><option>Monthly revenue</option><option>Monthly recurring revenue</option></select><input id="revperiod" required placeholder="Period, e.g. Jan–Jun 2026 / last 30 days" style="margin-top:8px"></div></div>
-<div class="proofbox"><h3>Ownership proof — pick one *</h3>
-<label>How will you prove this product is yours?</label><select id="ownmethod" required><option>Domain email</option><option>DNS TXT record</option><option>Meta tag</option><option>Payment dashboard</option><option>Analytics / store admin</option></select>
-<p class="hint" id="ownhelp"></p>
-<label>Your proof detail *</label><input id="ownproof" required placeholder="e.g. hello@yourproduct.com / dashboard share link / screenshot filename to attach">
-<h3 style="margin-top:20px">Revenue proof (private, never published) *</h3>
-<div class="gridform"><div><label>Payment provider</label><select id="provider"><option>Stripe</option><option>Gumroad</option><option>Paddle</option><option>Lemon Squeezy</option><option>PayPal</option><option>App Store / Google Play</option><option>Shopify / WooCommerce</option><option>Other</option></select></div>
-<div><label>Proof link or screenshot filename *</label><input id="proof" required placeholder="Stripe/Gumroad/Paddle share link, or revenue.png to attach"></div></div>
-<p class="hint">Screenshot must show product/account name, amount over $1K and date range. Hide customer names, emails and bank details. Analytics alone does not prove revenue.</p></div>
+<div class="proofbox"><h3>Show your result — short screen video *</h3>
+<p class="hint" style="font-size:14px">That is the only proof. No ownership checks, nothing technical. Record your screen for <strong>30-60 seconds</strong> showing revenue over $1K, then upload that video. Screenshots are not accepted. Private, never published. Hide customer names, emails and bank details.</p>
+<label class="uploadbox" id="proofdrop" for="prooffile"><span class="upload-ico" aria-hidden="true">↑</span><strong id="proofprompt">Tap to upload short screen video</strong><small>MP4, MOV or WebM · 30-60 seconds is perfect · up to 8 MB direct (bigger video? paste a link below)</small></label>
+<input id="prooffile" class="sr-only-file" type="file" accept="video/mp4,video/quicktime,video/webm">
+<div class="proof-preview" id="proofpreview" hidden></div>
+<p class="orline">or paste a link</p>
+<label>Link to your screen video</label><input id="proof" type="url" inputmode="url" placeholder="https://drive.google.com/… or Loom / YouTube unlisted link">
+<p class="hint">The video link must open for us and show the amount over $1K. Make sure sharing is set so anyone with the link can view it.</p>
+<label>Where is the video from?</label><select id="provider"><option>Stripe</option><option>Gumroad</option><option>Paddle</option><option>Lemon Squeezy</option><option>PayPal</option><option>App Store / Google Play</option><option>Shopify / WooCommerce</option><option>Other</option></select></div>
 <div class="wnav"><span></span><button class="btn" data-next type="button">Continue</button></div></div>
 
 <div class="wstep" data-title="Timeline + numbers"><h2>2. Timeline and the numbers readers came for</h2>
@@ -286,21 +474,21 @@ body=f"""<div class="wrap hero"><span class="kicker">Builder submission wizard</
 
 <div class="wstep" data-title="Review + send"><h2 id="storytitle">How I made $1K with your product</h2><p><span class="tag">Auto title: How I made $4K / $10K with [Product]</span></p>
 <label>Builder social link (X, Indie Hackers, LinkedIn)</label><input id="social" type="url" placeholder="https://x.com/you">
-<label style="font-weight:600"><input type="checkbox" id="confirm" required style="width:auto;margin-right:8px"> I confirm this product is mine, revenue is over $1,000 online, and my proof is real. *</label>
-<p class="lead">Submit for proof check, or download/copy the packet and attach your revenue + ownership screenshots. Proof stays private; the story publishes free with a backlink to your product.</p>
+<label style="font-weight:600"><input type="checkbox" id="confirm" required style="width:auto;margin-right:8px"> I confirm revenue is over $1,000 online and my screen video shows the real result. *</label>
+<p class="lead">Submit, or download/copy the packet and attach your short screen video. It stays private; the story publishes free with a backlink to your product.</p>
 <textarea id="packet" rows="18" readonly></textarea>
 <div class="wnav"><button class="btn ghost" data-back type="button">Back</button><span><button class="btn ghost" id="copy" type="button">Copy packet</button> <button class="btn ghost" id="download" type="button">Download packet</button> <button class="btn" id="submitdb" type="button">Submit case study</button></span></div></div>
 </form></div>"""
-urls.append(page("submit","Submit Your $1K Case Study | How I Made 1K Online","6-step proof-first wizard for builders over $1,000 online: ownership proof, revenue proof, exact channels, numbers, mistakes and lessons. Get visibility and a backlink.",body))
+urls.append(page("submit","Submit Your $1K Case Study | How I Made 1K Online","Builders over $1,000 online: upload a short screen video of your result, share exact channels and numbers, get visibility and a backlink.",body))
 # GUIDELINES
-body="""<div class="wrap hero prose"><span class="kicker">Guidelines</span><h1>Eligibility and proof rules.</h1>
+body="""<div class="wrap hero prose"><span class="kicker">Guidelines</span><h1>Eligibility: show the result.</h1>
 <p class="lead">One rule keeps this site honest: only products that made over $1,000 online get published.</p>
 <h2>Who can publish</h2><ul><li>Your product earned <strong>over $1,000 online</strong> — total, monthly, or recurring.</li><li>You are the builder or a co-founder who can tell the real story.</li><li>The money came from customers online, not salary, grants, or selling the business.</li></ul>
-<h2>Proof we accept</h2><p><strong>Ownership (pick one):</strong> domain email code, DNS TXT record, homepage meta tag, payment dashboard showing the product, or analytics/store admin.</p><ul><li>Revenue: payment dashboard screenshot or share link (Stripe, Gumroad, Paddle, Lemon Squeezy, PayPal, app store) showing product name, amount over $1K and date range.</li><li>Store or marketplace sales report.</li><li>A public verified-revenue page.</li></ul><p>Analytics alone proves traffic, not revenue. Screenshots must hide customer names, emails and bank details.</p><p>Proof is checked privately and never published. Hide customer names, emails and bank details before sending.</p>
-<h2>What gets rejected</h2><ul><li>Revenue claims with no proof.</li><li>Copied or AI-invented stories.</li><li>Products that have not crossed $1K yet. Come back when you do — we will celebrate with you.</li></ul>
+<h2>The only proof: a short screen video</h2><p>Upload <strong>one short screen-record video</strong> (30-60 seconds is perfect) showing your result. <strong>Screenshots are not accepted.</strong> For example, record your Stripe, Gumroad, Paddle, Lemon Squeezy, PayPal, app store or store dashboard with revenue over $1K. You can upload the file in the wizard or paste a link to it (Drive, Loom, YouTube unlisted).</p><p><strong>No ownership proof. Nothing technical.</strong> We do not ask for DNS records, meta tags, domain email codes or analytics access. Just show the result.</p><ul><li>It should show the amount over $1,000 and, if visible, the product/account name and date range.</li><li>Hide customer names, emails and bank details before sending.</li><li>If you paste a link, make sure anyone with the link can open it.</li></ul><p>Your screen video is checked privately and never published.</p>
+<h2>What gets rejected</h2><ul><li>Revenue claims with no screen video, a screenshot instead of a video, or a link that does not open or does not show over $1K.</li><li>Copied or invented stories submitted as real. (Our 6 DEMO stories are labelled examples, never presented as real.)</li><li>Products that have not crossed $1K yet. Come back when you do — we will celebrate with you.</li></ul>
 <h2>What you get</h2><p>A published case study, free for anyone to read, with a dofollow backlink to your product and visibility to builders looking for their next idea.</p>
 <p><a class="btn" href="/submit/">Start the wizard</a></p></div>"""
-urls.append(page("guidelines","Eligibility & Proof Over $1K | How I Made 1K Online","Only products that made over $1,000 online can publish. Proof rules, what counts, and what gets rejected.",body))
+urls.append(page("guidelines","Eligibility Over $1K | How I Made 1K Online","Only products that made over $1,000 online can publish. Show a short screen video of the result — no technical ownership checks.",body))
 # TEMPLATE
 body="""<div class="wrap hero prose"><span class="kicker">Template</span><h1>The case study template.</h1><p class="lead">This is the exact structure every published story follows, so readers can compare playbooks fast. It is a template, not a real story.</p>
 <table><tr><th>Section</th><th>What to write</th></tr>
@@ -315,12 +503,12 @@ body="""<div class="wrap hero prose"><span class="kicker">Template</span><h1>The
 <p style="margin-top:24px"><a class="btn" href="/submit/">Write yours in the wizard</a></p></div>"""
 urls.append(page("template","Case Study Template | How I Made 1K Online","The exact case study structure: receipt, idea, first customer, tools, channels, numbers and advice.",body))
 # FAQ
-faqs=[("Who can publish a case study?","Any builder whose product made over $1,000 online and can show proof. Total, monthly or recurring revenue all count."),("Is it free?","Yes. Reading is free and submitting is free. Builders get visibility and a backlink."),("How is revenue verified?","Proof such as a payment dashboard, store report or verified revenue page is checked privately before publishing. Proof itself is never published."),("What if I made under $1K?","Keep building. The $1K bar is what makes every story here trustworthy. Submit once you cross it."),("Do I write it myself?","Yes. Builder-written is the point. The wizard guides you section by section."),("What backlink do I get?","A dofollow link from your published case study to your product URL.")]
+faqs=[("Who can publish a case study?","Any builder whose product made over $1,000 online and can show a short screen video of the result. Total, monthly or recurring revenue all count."),("Is it free?","Yes. Reading is free and submitting is free. Builders get visibility and a backlink."),("What proof do I need?","Just a short screen-record video (30-60 seconds) showing revenue over $1K. Screenshots are not accepted. Upload the video in the wizard or paste a link to it. No ownership proof and nothing technical — no DNS, meta tags, email codes or analytics access. It is checked privately and never published."),("What if I made under $1K?","Keep building. The $1K bar is what makes every story here trustworthy. Submit once you cross it."),("Do I write it myself?","Yes. Builder-written is the point. The wizard guides you section by section."),("What backlink do I get?","A dofollow link from your published case study to your product URL.")]
 body='<div class="wrap hero prose faq"><h1>Frequently asked questions</h1>'+"".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q,a in faqs)+'</div>'
-urls.append(page("faq","FAQ | How I Made 1K Online","Who can publish, proof rules, cost, backlinks and how the $1K case study site works.",body,{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in faqs]}))
-for slug,title,text in [("about","About","How I Made 1K Online collects builder-written case studies from products that made over $1,000 online. Proof is checked, stories are free to read, and every builder gets visibility plus a backlink. We launch empty rather than invent stories."),("privacy","Privacy","We collect only what you send in a submission packet. Revenue proof is checked privately and never published. We do not sell personal data."),("terms","Terms","By submitting you confirm your revenue claim is true and you own the story. We may edit for clarity and reject unverified claims. Published stories remain free to read.")]:
-    urls.append(page(slug,f"{title} | How I Made 1K Online",text,f'<div class="wrap hero prose"><h1>{title}</h1><p class="lead">{text}</p></div>'))
-urls.append(page("404","Not found | How I Made 1K Online","Page not found.",'<div class="wrap hero"><h1>That page has not made $1K yet.</h1><p class="lead">It does not exist. Browse case studies or publish yours.</p><p><a class="btn" href="/case-studies/">Browse</a></p></div>'))
+urls.append(page("faq","FAQ | How I Made 1K Online","Who can publish, the short-screen-video rule, cost, backlinks and how the $1K case study site works.",body,{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in faqs]}))
+for slug,title,text in [("about","About","How I Made 1K Online collects builder-written case studies from products that made over $1,000 online. A short screen video of the result is checked privately, stories are free to read, and every builder gets visibility plus a backlink. Real stories start empty rather than inventing revenue; 6 labelled DEMO stories show the format."),("privacy","Privacy","We collect only what you send in a submission packet. Your screen video is checked privately and never published. We do not sell personal data."),("terms","Terms","By submitting you confirm your revenue claim is true, your screen video shows the real result, and you have the right to share the story. We may edit for clarity and reject claims without a short screen video showing over $1K. Published stories remain free to read.")]:
+    urls.append(page(slug,f"{title} | How I Made 1K Online",{"about":"Builder-written case studies from products over $1,000 online, checked by short screen video, free to read, backlink per builder.","privacy":"How we handle submissions: your screen video is checked privately, never published, and personal data is never sold.","terms":"Submission terms: confirm your revenue is true and shown in a short screen video; stories publish free to read."}[slug],f'<div class="wrap hero prose"><h1>{title}</h1><p class="lead">{text}</p></div>'))
+urls.append(page("404","Not found | How I Made 1K Online","Page not found. Browse case studies over $1K or publish yours.",'<div class="wrap hero"><h1>That page has not made $1K yet.</h1><p class="lead">It does not exist. Browse case studies or publish yours.</p><p><a class="btn" href="/case-studies/">Browse</a></p></div>',noindex=True))
 open(os.path.join(ROOT,"style.css"),"w").write(CSS);open(os.path.join(ROOT,"app.js"),"w").write(JS)
 FAVICON_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12b76a"/><stop offset="1" stop-color="#027a48"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="17" fill="url(#g)"/><path d="M20 13h24v31l-4-3-4 3-4-3-4 3-4-3-4 3z" fill="#fff"/><path d="M25 21h14M25 27h9" stroke="#d0d5dd" stroke-width="3" stroke-linecap="round"/><path d="M25 39l5-6 4 4 6-8" fill="none" stroke="#027a48" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M35 29h6v6" fill="none" stroke="#027a48" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="47" cy="47" r="11" fill="#101828" stroke="#fbfaf7" stroke-width="3"/><text x="47" y="51.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="10.5" font-weight="900" fill="#32d583">1K</text></svg>'
 open(os.path.join(ROOT,"favicon.svg"),"w").write(FAVICON_SVG)
@@ -347,12 +535,63 @@ try:
     draw_icon(64).save(os.path.join(ROOT,"favicon.ico"),sizes=[(16,16),(32,32),(48,48),(64,64)])
 except Exception as e: print("icon",e)
 today=datetime.date.today().isoformat()
-open(os.path.join(ROOT,"robots.txt"),"w").write(f"User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
-sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"<url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls if "/404" not in u)+"</urlset>"
+AI_BOTS=["Googlebot","Bingbot","DuckDuckBot","Applebot","OAI-SearchBot","ChatGPT-User","GPTBot","Claude-SearchBot","Claude-User","ClaudeBot","PerplexityBot","Perplexity-User","Google-Extended","Applebot-Extended","meta-externalagent","CCBot","Amazonbot","Bytespider","cohere-ai","YouBot"]
+robots="User-agent: *\nAllow: /\n\n"+"\n".join(f"User-agent: {b}\nAllow: /\n" for b in AI_BOTS)+f"\nSitemap: {BASE}/sitemap.xml\n"
+open(os.path.join(ROOT,"robots.txt"),"w").write(robots)
+indexable=[u for u in urls if "/404" not in u and "/case-studies/demo-" not in u]
+sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"<url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in indexable)+"</urlset>"
 open(os.path.join(ROOT,"sitemap.xml"),"w").write(sm)
-llms="# How I Made 1K Online\n\n> Builder-written case studies from products that made over $1,000 online. Proof checked before publishing, free to read, every builder gets visibility and a backlink.\n\n## Pages\n"+"\n".join(f"- {u}" for u in urls if "/404" not in u)+"\n\n## Rules\n- Only products over $1,000 online revenue publish.\n- No invented stories or revenue.\n"
-open(os.path.join(ROOT,"llms.txt"),"w").write(llms);open(os.path.join(ROOT,"llms-full.txt"),"w").write(llms+"\n"+CSS[:0])
+PAGE_INFO=[("Home","/","What the site is, how publishing works, categories and labelled demo stories."),
+("Case studies","/case-studies/","Searchable database of builder-written stories over $1K, filter by category and revenue."),
+("Categories","/categories/","All 10 categories: micro SaaS, AI tools, digital products, apps, content sites, e-commerce, services, no-code, solo builders, side projects.")]
+PAGE_INFO+=[(n+" case studies",f"/categories/{s}/",d+". Only builders who crossed $1,000 online, short screen video checked.") for s,n,d in CATS]
+PAGE_INFO+=[("Submit a case study","/submit/","6-step wizard. Only proof: a short screen-record video showing over $1K. Screenshots not accepted, no technical ownership checks."),
+("Eligibility guidelines","/guidelines/","Who can publish: over $1,000 online, builder-written, short screen video checked privately."),
+("Case study template","/template/","Exact structure every story follows: receipt, idea, first customer, tools, channels, numbers, advice."),
+("FAQ","/faq/","Who can publish, proof rule, cost (free), and the dofollow backlink."),
+("About","/about/","Why the site exists and the no-fake-revenue rule."),
+("Privacy","/privacy/","Screen videos checked privately, never published; personal data never sold."),
+("Terms","/terms/","Submission terms and truthfulness confirmation.")]
+llms="# How I Made 1K Online\n\n> Builder-written case studies from products that made over $1,000 online. Free to read, free to submit. The only proof is a short screen-record video of the result, checked privately before publishing; screenshots are not accepted and there are no technical ownership checks. Every published builder gets visibility and a dofollow backlink.\n\n## Key facts\n- Minimum to publish: over $1,000 earned online (total, monthly or recurring).\n- Titles follow: How I made $4K / $10K with [Product].\n- 6 stories labelled DEMO are examples only, not real builders or revenue; they are noindex and excluded from the sitemap.\n- Real stories are never invented; the real list starts empty.\n\n## Pages\n"+"\n".join(f"- [{t}]({BASE}{u}): {d}" for t,u,d in PAGE_INFO)+"\n\n## Optional\n- [llms-full.txt]("+BASE+"/llms-full.txt): Full text of key pages in one file.\n- [Sitemap]("+BASE+"/sitemap.xml): All indexable URLs.\n"
+open(os.path.join(ROOT,"llms.txt"),"w").write(llms)
+# llms-full: full visible text of indexable pages
+import re as _re, html as _html
+def _text(path):
+    fp=os.path.join(ROOT,path.strip("/"),"index.html") if path!="/" else os.path.join(ROOT,"index.html")
+    h=open(fp).read(); h=_re.sub(r"<script.*?</script>|<style.*?</style>|<header.*?</header>|<footer.*?</footer>"," ",h,flags=_re.S)
+    h=_re.sub(r"<[^>]+>"," ",h); return _re.sub(r"\s+"," ",_html.unescape(h)).strip()
+full=llms+"\n## Full page text\n"+"\n".join(f"\n### {t} ({BASE}{u})\n{_text(u)}\n" for t,u,d in PAGE_INFO)
+open(os.path.join(ROOT,"llms-full.txt"),"w").write(full)
+feed='<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>How I Made 1K Online</title><link>'+BASE+'/</link><description>Builder-written case studies from products that made over $1,000 online.</description><language>en</language></channel></rss>'
+open(os.path.join(ROOT,"feed.xml"),"w").write(feed)
+open(os.path.join(ROOT,"manifest.webmanifest"),"w").write(json.dumps({"name":"How I Made 1K Online","short_name":"howimade1k","start_url":"/","display":"standalone","background_color":"#fbfaf7","theme_color":"#027a48","icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png"}]}))
+open(os.path.join(ROOT,"humans.txt"),"w").write("How I Made 1K Online\nBuilder-written case studies over $1,000 online.\nSite: "+BASE+"\n")
+# OG image 1200x630
+try:
+    from PIL import Image,ImageDraw,ImageFont
+    im=Image.new("RGB",(1200,630),(251,250,247)); d=ImageDraw.Draw(im)
+    d.rectangle([0,0,1200,630],fill=(11,46,31)); d.rectangle([0,560,1200,630],fill=(2,122,72))
+    def F(sz,bold=True):
+        try: return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",sz)
+        except: return ImageFont.load_default()
+    d.rounded_rectangle([70,70,190,190],radius=32,fill=(18,183,106))
+    d.polygon([(105,95),(155,95),(155,155),(142,146),(130,155),(118,146),(105,155)],fill=(255,255,255))
+    d.line([(112,138),(124,124),(133,132),(148,112)],fill=(2,122,72),width=7)
+    d.text((70,230),"How I Made $1K Online",fill=(255,255,255),font=F(72))
+    d.text((70,330),"Real builder case studies over $1,000",fill=(211,248,223),font=F(40,False))
+    d.text((70,395),"Short screen video checked · Free to read · Backlink per builder",fill=(152,162,179),font=F(30,False))
+    d.text((70,578),"howimade1k.online",fill=(255,255,255),font=F(34))
+    im.save(os.path.join(ROOT,"og.png"),optimize=True)
+except Exception as e: print("og",e)
+# vercel.json: trailing slash canonical, headers, llms content type
+vj={"trailingSlash":True,"headers":[
+ {"source":"/(.*)","headers":[{"key":"X-Content-Type-Options","value":"nosniff"},{"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"},{"key":"X-Frame-Options","value":"SAMEORIGIN"},{"key":"Permissions-Policy","value":"camera=(), microphone=(), geolocation=()"}]},
+ {"source":"/llms.txt","headers":[{"key":"Content-Type","value":"text/plain; charset=utf-8"}]},
+ {"source":"/llms-full.txt","headers":[{"key":"Content-Type","value":"text/plain; charset=utf-8"}]},
+ {"source":"/(style.css|app.js|config.js)","headers":[{"key":"Cache-Control","value":"public, max-age=3600, stale-while-revalidate=86400"}]},
+ {"source":"/(og.png|logo.svg|favicon.svg|favicon.ico|icon-192.png|icon-512.png|apple-touch-icon.png)","headers":[{"key":"Cache-Control","value":"public, max-age=604800, immutable"}]}]}
+open(os.path.join(ROOT,"vercel.json"),"w").write(json.dumps(vj,indent=1))
 key=hashlib.md5(b"howimade1k.online").hexdigest()
 open(os.path.join(ROOT,key+".txt"),"w").write(key)
-open(os.path.expanduser("~/workspace/howimade1k/README.md"),"w").write("# howimade1k.online\n\nBuilder-written case studies, only products over $1K online, proof checked, free to read, backlink per story. Starter Story-inspired structure, original design/content. Submit via 6-step proof-first wizard generating a packet.\n")
+open(os.path.expanduser("~/workspace/howimade1k/README.md"),"w").write("# howimade1k.online\n\nBuilder-written case studies, only products over $1K online, short screen video of the result checked privately, free to read, backlink per story. Starter Story-inspired structure, original design/content. Submit via 6-step wizard (upload short screen video or paste a video link) generating a packet. 6 DEMO stories labelled as examples.\n")
 print(len(urls),"urls",key)
