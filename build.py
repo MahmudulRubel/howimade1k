@@ -9,9 +9,58 @@ CSS=r"""
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--paper);line-height:1.6}
 a{color:var(--green2);text-decoration:none}a:hover{text-decoration:underline}
 .wrap{max-width:1160px;margin:0 auto;padding:0 22px}
-header{position:sticky;top:0;background:rgba(251,250,247,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:20}
-.nav{display:flex;align-items:center;gap:26px;padding:15px 0}.logo{font-weight:900;font-size:21px;color:var(--ink);letter-spacing:-.5px}.logo b{color:var(--green2)}
-.nav nav{display:flex;gap:20px;margin-left:auto;font-size:15px;font-weight:600}.nav nav a{color:var(--ink)}
+
+/* ===== Premium logo + glass header (Figma/Behance-inspired, Starter Story clarity) ===== */
+.topbar{background:#0b2e1f;color:#d3f8df;font-size:12.5px;font-weight:700;letter-spacing:.02em}
+.topbar .wrap{display:flex;justify-content:center;gap:8px;padding-top:7px;padding-bottom:7px;text-align:center}
+.topbar .dot{color:#32d583}
+header.site{position:sticky;top:0;z-index:50;background:rgba(251,250,247,.82);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border-bottom:1px solid rgba(16,24,40,.08);transition:box-shadow .25s,background .25s}
+header.site.scrolled{background:rgba(255,255,255,.92);box-shadow:0 12px 36px rgba(16,24,40,.10)}
+.nav{display:flex;align-items:center;gap:18px;min-height:72px;padding:10px 0}header.site .wrap,.topbar .wrap{max-width:1280px}
+.logo{display:inline-flex;align-items:center;gap:11px;color:var(--ink)!important;text-decoration:none!important;flex:0 0 auto;line-height:1}
+.logo-mark{width:44px;height:44px;flex:0 0 auto;filter:drop-shadow(0 8px 16px rgba(2,122,72,.28))}
+.logo-word{display:flex;flex-direction:column;gap:3px}
+.logo-name{font-size:21px;font-weight:900;letter-spacing:-.9px;white-space:nowrap}
+.logo-name .k{color:var(--green2)}
+.logo-name .tld{color:#98a2b3;font-size:15px;letter-spacing:-.4px}
+.logo-sub{font-size:9.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#98a2b3;white-space:nowrap}
+.nav nav.mainnav{display:flex;align-items:center;gap:2px;margin-left:8px;background:rgba(255,255,255,.72);border:1px solid rgba(16,24,40,.08);border-radius:999px;padding:4px;box-shadow:inset 0 1px 0 #fff}
+.nav nav.mainnav a{color:#344054;font-size:14.5px;font-weight:700;padding:8px 14px;border-radius:999px;white-space:nowrap;text-decoration:none!important;transition:background .18s,color .18s}
+.nav nav.mainnav a:hover{background:#ecfdf3;color:var(--green)}
+.nav nav.mainnav a.active{background:var(--ink);color:#fff}
+.head-actions{display:flex;align-items:center;gap:9px;margin-left:auto}
+.head-search{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.85);border:1px solid rgba(16,24,40,.10);border-radius:999px;padding:0 8px 0 13px;height:44px;width:178px;transition:width .25s,border-color .2s,box-shadow .2s}
+.head-search:focus-within{width:228px;border-color:#32d583;box-shadow:0 0 0 4px rgba(50,213,131,.18)}
+.head-search svg{flex:0 0 auto;color:#98a2b3}
+.head-search input{border:0!important;outline:0;background:transparent;padding:0!important;min-height:0!important;font-size:14px;font-weight:600;width:100%}
+.head-search input::placeholder{color:#98a2b3}
+.head-search kbd{font-family:inherit;font-size:11px;font-weight:800;color:#98a2b3;background:#f4f1e8;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:2px 6px}
+.login-btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(16,24,40,.12);background:rgba(255,255,255,.85);color:var(--ink)!important;font-size:14.5px;font-weight:800;white-space:nowrap;text-decoration:none!important}
+.login-btn:hover{border-color:#32d583;background:#ecfdf3}
+.g-dot{width:18px;height:18px;border-radius:50%;display:inline-grid;place-items:center;background:#fff;border:1px solid var(--line);font-size:11px;font-weight:900;color:#ea4335}
+.submit-cta{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 20px;border-radius:999px;background:linear-gradient(135deg,#12b76a,#027a48);color:#fff!important;font-size:14.5px;font-weight:900;white-space:nowrap;text-decoration:none!important;box-shadow:0 10px 22px rgba(2,122,72,.30),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .18s,box-shadow .18s}
+.submit-cta:hover{transform:translateY(-1px);box-shadow:0 14px 28px rgba(2,122,72,.36),inset 0 1px 0 rgba(255,255,255,.35)}
+.icon-btn{display:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(16,24,40,.12);background:rgba(255,255,255,.9);color:var(--ink);cursor:pointer;place-items:center;flex:0 0 auto}
+.mobile-panel{display:none}
+@media(max-width:1080px){.head-search{width:132px}.head-search:focus-within{width:168px}.head-search kbd{display:none}.nav nav.mainnav a{padding:8px 10px}}
+@media(max-width:900px){
+ .topbar{font-size:11.5px}.topbar .wrap span:nth-child(n+2){display:none}.topbar .wrap{padding-top:6px;padding-bottom:6px}
+ .nav{min-height:64px;gap:9px;padding:8px 0}
+ .logo-mark{width:40px;height:40px}.logo-name{font-size:19px}.logo-name .tld{font-size:13.5px}.logo-sub{display:none}
+ .nav nav.mainnav,.head-search,.login-btn{display:none}
+ .icon-btn{display:grid}
+ .submit-cta{height:42px;padding:0 15px;font-size:13.5px}
+ .mobile-panel{display:block;max-height:0;overflow:hidden;opacity:0;transition:max-height .32s ease,opacity .25s}
+ header.site.menu-open .mobile-panel{max-height:430px;opacity:1}
+ .mobile-inner{padding:4px 0 16px;display:grid;gap:8px}
+ .mobile-search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid rgba(16,24,40,.12);border-radius:16px;padding:0 14px;height:52px}
+ .mobile-search input{border:0!important;outline:0;padding:0!important;min-height:0!important;font-size:16px;font-weight:600}
+ .mobile-links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .mobile-links a{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid rgba(16,24,40,.09);border-radius:16px;padding:15px 16px;color:var(--ink)!important;font-weight:800;font-size:15px;text-decoration:none!important}
+ .mobile-links a.active{background:var(--ink);color:#fff!important}
+ .mobile-login{display:flex;align-items:center;justify-content:center;gap:9px;height:52px;border-radius:16px;background:#ecfdf3;border:1px solid #a6f4c5;color:var(--green)!important;font-weight:900;text-decoration:none!important}
+}
+@media(max-width:430px){.logo-name{font-size:17.5px}.logo-name .tld{display:none}.submit-cta{padding:0 13px}.nav{gap:7px}}
 .btn{display:inline-block;background:var(--green2);color:#fff!important;padding:12px 22px;border-radius:999px;font-weight:800;border:0;cursor:pointer;font-size:15px}.btn:hover{background:var(--green);text-decoration:none}
 .btn.ghost{background:#fff;color:var(--ink)!important;border:1px solid var(--line)}
 .hero{padding:72px 0 44px}.kicker{display:inline-block;background:var(--mint);color:var(--green);font-weight:800;font-size:13px;padding:6px 12px;border-radius:999px}
@@ -34,12 +83,42 @@ footer{border-top:1px solid var(--line);padding:44px 0;color:var(--muted);font-s
 .wizbar{display:flex;gap:8px;margin:24px 0}.wizbar span{flex:1;height:6px;border-radius:99px;background:var(--line)}.wizbar span.on{background:var(--green2)}
 .hint{color:var(--muted);font-size:13px;margin:4px 0 0}.count{float:right;color:var(--muted);font-size:12px;font-weight:600}.proofbox{background:var(--amberbg);border:1px solid #fedf89;border-radius:16px;padding:18px;margin-top:18px}.checkgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.checkgrid label{margin:0;font-weight:600;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 11px}.checkgrid input{width:auto;margin-right:7px}.gridform{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}@media(max-width:620px){.checkgrid,.gridform{grid-template-columns:1fr}}
 .wstep{display:none}.wstep.active{display:block}.wnav{display:flex;justify-content:space-between;margin-top:28px;gap:12px}
-@media(max-width:820px){.stats,.grid,.grid2,.steps{grid-template-columns:1fr 1fr}.filters{grid-template-columns:1fr}.nav nav{display:none}footer .cols{grid-template-columns:1fr 1fr}}
-@media(max-width:520px){.stats,.grid,.grid2,.steps{grid-template-columns:1fr}.hero{padding-top:44px}}
+.wrap.hero,.wrap.nav,.topbar .wrap,.mobile-panel .wrap{padding-left:22px;padding-right:22px}
+html,body{overflow-x:clip}img,svg,video{max-width:100%}p,li,td,th,h1,h2,h3,a{overflow-wrap:break-word}.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:48px;line-height:1.25}a.card{display:block}.nav .login{white-space:nowrap}
+@media(max-width:820px){.stats,.grid,.grid2,.steps{grid-template-columns:1fr 1fr}.filters{grid-template-columns:1fr}footer .cols{grid-template-columns:1fr 1fr}
+}
+@media(max-width:620px){
+.wrap{padding:0 18px}.wrap.hero,.wrap.nav,.topbar .wrap,.mobile-panel .wrap{padding-left:18px;padding-right:18px}.hero{padding-top:34px;padding-bottom:30px}section{padding:34px 0}
+h1{font-size:clamp(34px,10vw,44px);letter-spacing:-1px;margin:16px 0 14px}h2{font-size:29px}h3{font-size:18px}.lead{font-size:17px;line-height:1.55}
+.kicker{font-size:12px;line-height:1.35}
+.hero>p:has(>.btn){display:grid;gap:10px;margin-top:22px!important}.hero>p>.btn{width:100%}
+.stats{grid-template-columns:1fr 1fr;gap:10px;margin:26px 0 4px}.stat{padding:15px;border-radius:14px}.stat strong{font-size:24px}.stat span{font-size:13px;line-height:1.4;display:block}
+.grid,.grid2,.steps{grid-template-columns:1fr;gap:12px}.card,.step{padding:19px;border-radius:16px}
+.receipt{padding:19px;font-size:13px}.receipt div{gap:14px}.receipt strong{text-align:right;overflow-wrap:anywhere}
+.filters{gap:10px;margin:18px 0}input,select,textarea{font-size:16px;min-height:52px;padding:13px 14px;border-radius:13px}textarea{min-height:0;line-height:1.55}
+.empty{padding:28px 19px;border-radius:18px}.empty .btn{width:100%}
+table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}th,td{padding:12px 13px;font-size:14px;min-width:138px}
+footer{padding:34px 0 42px}footer .cols{grid-template-columns:1fr 1fr;gap:22px 16px}footer .cols>div:first-child{grid-column:1/-1}footer a{padding:3px 0}
+.prose ul{padding-left:21px}.faq details{padding:16px}
+.wstep{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px 17px;box-shadow:0 10px 28px rgba(16,24,40,.05)}
+.wstep h2{font-size:26px}.wizbar{gap:5px;margin:18px 0}.proofbox{padding:16px 14px;border-radius:15px}
+.checkgrid{grid-template-columns:1fr 1fr;gap:8px}.checkgrid label{font-size:13.5px;line-height:1.35;padding:11px 10px;display:flex;align-items:center;min-height:48px}.checkgrid input{width:20px;height:20px;flex:0 0 auto}
+label{margin-top:16px}.count{float:none;display:block;margin-top:2px}
+.wnav{display:grid;grid-template-columns:1fr;gap:10px;margin-top:24px}.wnav .btn{width:100%}.wnav>span{display:grid;gap:10px}
+#packet{font-size:13px;min-height:300px}
+}
+@media(max-width:380px){.wrap{padding:0 15px}.wrap.hero,.wrap.nav,.topbar .wrap,.mobile-panel .wrap{padding-left:15px;padding-right:15px}.stats{gap:8px}.stat{padding:13px}.checkgrid{grid-template-columns:1fr 1fr}.wstep{padding:18px 14px}}
 :focus-visible{outline:3px solid #32d583;outline-offset:2px}
 """
 JS=r"""
 document.addEventListener('DOMContentLoaded',()=>{
+ const hdr=document.getElementById('siteHeader'),mb=document.getElementById('menuBtn');
+ const onScroll=()=>hdr&&hdr.classList.toggle('scrolled',window.scrollY>8);onScroll();addEventListener('scroll',onScroll,{passive:true});
+ if(mb)mb.onclick=()=>{const open=hdr.classList.toggle('menu-open');mb.setAttribute('aria-expanded',open);mb.setAttribute('aria-label',open?'Close menu':'Open menu');if(open){const i=document.querySelector('.mobile-search input');setTimeout(()=>i&&i.focus({preventScroll:true}),280)}};
+ document.querySelectorAll('.mobile-panel a').forEach(a=>a.addEventListener('click',()=>hdr.classList.remove('menu-open')));
+ document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();const i=document.querySelector('.head-search input');if(i&&offsetParent!==null)i.focus();else if(mb&&!hdr.classList.contains('menu-open'))mb.click()}});
+ const path=location.pathname;document.querySelectorAll('.mainnav a,.mobile-links a').forEach(a=>{const h=a.getAttribute('href');if(h===path||(h!=='/'&&path.startsWith(h)))a.classList.add('active')});
+ const q0=new URLSearchParams(location.search).get('q');if(q0){const q=document.getElementById('q');if(q)q.value=q0}
  const q=document.getElementById('q'),cat=document.getElementById('fcat'),rev=document.getElementById('frev');
  function filt(){const s=(q?.value||'').toLowerCase();let n=0;document.querySelectorAll('[data-card]').forEach(c=>{const ok=c.textContent.toLowerCase().includes(s)&&(!cat||!cat.value||c.dataset.cat===cat.value)&&(!rev||!rev.value||c.dataset.rev===rev.value);c.style.display=ok?'':'none';if(ok)n++});const e=document.getElementById('nores');if(e)e.style.display=n?'none':''}
  [q,cat,rev].forEach(x=>x&&x.addEventListener('input',filt));filt();
@@ -79,6 +158,11 @@ document.addEventListener('DOMContentLoaded',()=>{
 
 });
 """
+
+LOGO_MARK = """<svg class="logo-mark" viewBox="0 0 64 64" role="img" aria-label="How I Made 1K logo"><defs><linearGradient id="lgm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12b76a"/><stop offset="1" stop-color="#027a48"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="17" fill="url(#lgm)"/><rect x="2" y="2" width="60" height="60" rx="17" fill="none" stroke="rgba(255,255,255,.35)"/><path d="M20 13h24v31l-4-3-4 3-4-3-4 3-4-3-4 3z" fill="#fff"/><path d="M25 21h14M25 27h9" stroke="#d0d5dd" stroke-width="3" stroke-linecap="round"/><path d="M25 39l5-6 4 4 6-8" fill="none" stroke="#027a48" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M35 29h6v6" fill="none" stroke="#027a48" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="47" cy="47" r="11" fill="#101828" stroke="#fbfaf7" stroke-width="3"/><text x="47" y="51.5" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="10.5" font-weight="900" fill="#32d583">1K</text></svg>"""
+LOGO = f'<a class="logo" href="/" aria-label="How I Made 1K Online home"><img class="logo-mark" src="/logo.svg" alt="" width="44" height="44"><span class="logo-word"><span class="logo-name">howimade<span class="k">1k</span><span class="tld">.online</span></span><span class="logo-sub">Proof-checked case studies</span></span></a>'
+SEARCH_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>'
+
 def page(path,title,desc,body,schema=None):
     url=BASE+("/"+path if path else "/")
     sch=schema or {"@context":"https://schema.org","@type":"WebPage","name":title,"description":desc,"url":url}
@@ -88,9 +172,18 @@ def page(path,title,desc,body,schema=None):
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css"><script type="application/ld+json">{json.dumps(sch)}</script></head><body>
-<header><div class="wrap nav"><a class="logo" href="/">howimade<b>1k</b>.online</a><nav><a href="/case-studies/">Case studies</a><a href="/categories/">Categories</a><a href="/guidelines/">Guidelines</a><a href="/faq/">FAQ</a></nav><a href="/submit/" style="font-weight:700;color:var(--ink)">Log in with Gmail</a><a class="btn" href="/submit/">Submit case study</a></div></header>
+<div class="topbar"><div class="wrap"><span><span class="dot">●</span> Only products over $1,000 online</span><span aria-hidden="true">·</span><span>Proof checked before publishing</span></div></div>
+<header class="site" id="siteHeader"><div class="wrap nav">{LOGO}<nav class="mainnav" aria-label="Main"><a href="/case-studies/">Case studies</a><a href="/categories/">Categories</a><a href="/guidelines/">Guidelines</a><a href="/faq/">FAQ</a></nav>
+<div class="head-actions"><form class="head-search" action="/case-studies/" method="get" role="search">{SEARCH_SVG}<input name="q" type="search" placeholder="Search stories" aria-label="Search case studies"><kbd>⌘K</kbd></form>
+<a class="login-btn" href="/submit/"><span class="g-dot">G</span>Log in</a><a class="submit-cta" href="/submit/">Submit story <span aria-hidden="true">→</span></a>
+<button class="icon-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobilePanel"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></div></div>
+<div class="mobile-panel" id="mobilePanel"><div class="wrap mobile-inner">
+<form class="mobile-search" action="/case-studies/" method="get" role="search">{SEARCH_SVG}<input name="q" type="search" placeholder="Search case studies…" aria-label="Search case studies"></form>
+<nav class="mobile-links" aria-label="Mobile"><a href="/case-studies/">Case studies <span>→</span></a><a href="/categories/">Categories <span>→</span></a><a href="/guidelines/">Guidelines <span>→</span></a><a href="/faq/">FAQ <span>→</span></a></nav>
+<a class="mobile-login" href="/submit/"><span class="g-dot">G</span>Log in with Gmail</a>
+</div></div></header>
 <main>{body}</main>
-<footer><div class="wrap cols"><div><a class="logo" href="/">howimade<b>1k</b>.online</a><p>Real products. Real first $1K. Written by the builder, proof checked before publishing.</p></div>
+<footer><div class="wrap cols"><div>{LOGO}<p>Real products. Real first $1K. Written by the builder, proof checked before publishing.</p></div>
 <div><strong>Read</strong><a href="/case-studies/">Case studies</a><a href="/categories/">Categories</a><a href="/template/">Case study template</a></div>
 <div><strong>Builders</strong><a href="/submit/">Submit a case study</a><a href="/guidelines/">Eligibility &amp; proof</a><a href="/faq/">FAQ</a></div>
 <div><strong>Site</strong><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/llms.txt">llms.txt</a></div></div></footer>
@@ -229,11 +322,29 @@ for slug,title,text in [("about","About","How I Made 1K Online collects builder-
     urls.append(page(slug,f"{title} | How I Made 1K Online",text,f'<div class="wrap hero prose"><h1>{title}</h1><p class="lead">{text}</p></div>'))
 urls.append(page("404","Not found | How I Made 1K Online","Page not found.",'<div class="wrap hero"><h1>That page has not made $1K yet.</h1><p class="lead">It does not exist. Browse case studies or publish yours.</p><p><a class="btn" href="/case-studies/">Browse</a></p></div>'))
 open(os.path.join(ROOT,"style.css"),"w").write(CSS);open(os.path.join(ROOT,"app.js"),"w").write(JS)
-open(os.path.join(ROOT,"favicon.svg"),"w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#027a48"/><text x="32" y="42" font-family="Arial" font-size="26" font-weight="900" fill="#fff" text-anchor="middle">1K</text></svg>')
+FAVICON_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12b76a"/><stop offset="1" stop-color="#027a48"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="17" fill="url(#g)"/><path d="M20 13h24v31l-4-3-4 3-4-3-4 3-4-3-4 3z" fill="#fff"/><path d="M25 21h14M25 27h9" stroke="#d0d5dd" stroke-width="3" stroke-linecap="round"/><path d="M25 39l5-6 4 4 6-8" fill="none" stroke="#027a48" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M35 29h6v6" fill="none" stroke="#027a48" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="47" cy="47" r="11" fill="#101828" stroke="#fbfaf7" stroke-width="3"/><text x="47" y="51.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="10.5" font-weight="900" fill="#32d583">1K</text></svg>'
+open(os.path.join(ROOT,"favicon.svg"),"w").write(FAVICON_SVG)
+open(os.path.join(ROOT,"logo.svg"),"w").write(FAVICON_SVG)
 try:
-    from PIL import Image,ImageDraw
-    for name,size in [("favicon.ico",64),("apple-touch-icon.png",180),("icon-192.png",192),("icon-512.png",512)]:
-        im=Image.new("RGB",(size,size),(2,122,72));d=ImageDraw.Draw(im);d.text((size/2,size/2),"1K",fill=(255,255,255),anchor="mm");im.save(os.path.join(ROOT,name))
+    from PIL import Image,ImageDraw,ImageFont
+    def draw_icon(size):
+        S=size*4; im=Image.new("RGBA",(S,S),(0,0,0,0)); d=ImageDraw.Draw(im); u=S/64
+        for y in range(S):
+            t=y/S; d.line([(0,y),(S,y)],fill=(int(18+(2-18)*t),int(183+(122-183)*t),int(106+(72-106)*t),255))
+        mask=Image.new("L",(S,S),0); ImageDraw.Draw(mask).rounded_rectangle([2*u,2*u,62*u,62*u],radius=17*u,fill=255)
+        out=Image.new("RGBA",(S,S),(0,0,0,0)); out.paste(im,(0,0),mask); d=ImageDraw.Draw(out)
+        d.polygon([(20*u,13*u),(44*u,13*u),(44*u,44*u),(40*u,41*u),(36*u,44*u),(32*u,41*u),(28*u,44*u),(24*u,41*u),(20*u,44*u)],fill=(255,255,255,255))
+        d.line([(25*u,21*u),(39*u,21*u)],fill=(208,213,221,255),width=int(3*u)); d.line([(25*u,27*u),(34*u,27*u)],fill=(208,213,221,255),width=int(3*u))
+        d.line([(25*u,39*u),(30*u,33*u),(34*u,37*u),(40*u,29*u)],fill=(2,122,72,255),width=int(4*u),joint="curve")
+        d.line([(35*u,29*u),(41*u,29*u),(41*u,35*u)],fill=(2,122,72,255),width=int(4*u))
+        d.ellipse([36*u,36*u,58*u,58*u],fill=(16,24,40,255),outline=(251,250,247,255),width=int(3*u))
+        try: f=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",int(10.5*u))
+        except: f=ImageFont.load_default()
+        d.text((47*u,47*u),"1K",fill=(50,213,131,255),font=f,anchor="mm")
+        return out.resize((size,size),Image.LANCZOS)
+    for name,size in [("apple-touch-icon.png",180),("icon-192.png",192),("icon-512.png",512)]:
+        draw_icon(size).quantize(colors=128,method=Image.FASTOCTREE).save(os.path.join(ROOT,name),optimize=True)
+    draw_icon(64).save(os.path.join(ROOT,"favicon.ico"),sizes=[(16,16),(32,32),(48,48),(64,64)])
 except Exception as e: print("icon",e)
 today=datetime.date.today().isoformat()
 open(os.path.join(ROOT,"robots.txt"),"w").write(f"User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
