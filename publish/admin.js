@@ -106,51 +106,6 @@ document.addEventListener('DOMContentLoaded',()=>{
  $('claimbtn').onclick=claim;$('refresh').onclick=load;
  document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;render()});
  $('search').addEventListener('input',e=>{query=e.target.value;render()});
- boot().catch(e=>msg('Admin failed to load: '+(e.message||e),'err'));
- // Real published stories from Supabase public view (safe columns only)
- const realBox=document.getElementById('realstories');
- if(realBox){
-  const catFilter=realBox.dataset.category||'';
-  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const bucket=v=>v>=10000?'10k-plus':v>=5000?'5k-10k':'1k-5k';
-  const catSlug={'Micro SaaS':'micro-saas','AI Tools':'ai-tools','Digital Products':'digital-products','Apps & Extensions':'apps','Content Sites':'content-sites','E-commerce':'ecommerce','Productized Services':'services','No-Code':'no-code','Solo Builders':'solo-builders','Side Projects':'side-projects'};
-  fetch((window.HOWIMADE1K||{}).supabaseUrl+'/rest/v1/published_case_studies?select=title,slug,product,category,revenue_usd,revenue_type,time_to_1k,cost_to_start&order=published_at.desc',
-   {headers:{apikey:(window.HOWIMADE1K||{}).supabaseAnonKey,Authorization:'Bearer '+(window.HOWIMADE1K||{}).supabaseAnonKey}})
-  .then(r=>r.ok?r.json():[]).then(rows=>{
-   rows=(rows||[]).filter(r=>!catFilter||r.category===catFilter);
-   const empty=document.getElementById('realempty');
-   if(!rows.length){realBox.innerHTML='';return}
-   if(empty)empty.style.display='none';
-   realBox.innerHTML=rows.map(r=>`<a class="card story-card" data-card data-cat="${esc(catSlug[r.category]||'')}" data-rev="${bucket(r.revenue_usd)}" href="/case-studies/story/?slug=${encodeURIComponent(r.slug)}"><span class="tag">✓ Screen video checked</span> <span class="tag">${esc(r.category)}</span><p class="story-rev">$${Number(r.revenue_usd).toLocaleString()}</p><h3>${esc(r.title)}</h3><p class="story-meta">${esc(r.revenue_type||'')} · ${esc(r.time_to_1k||'')} to first $1K · Cost to start ${esc(r.cost_to_start||'')}</p><p><strong>Read case study →</strong></p></a>`).join('');
-   filt();
-  }).catch(()=>{});
- }
- // Dynamic real story detail
- const storyBox=document.getElementById('storydetail');
- if(storyBox){
-  const slug=new URLSearchParams(location.search).get('slug')||'';
-  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  fetch((window.HOWIMADE1K||{}).supabaseUrl+'/rest/v1/published_case_studies?slug=eq.'+encodeURIComponent(slug)+'&select=*',
-   {headers:{apikey:(window.HOWIMADE1K||{}).supabaseAnonKey,Authorization:'Bearer '+(window.HOWIMADE1K||{}).supabaseAnonKey}})
-  .then(r=>r.ok?r.json():[]).then(rows=>{
-   const r=(rows||[])[0];
-   if(!r){storyBox.innerHTML='<h1>Story not found.</h1><p class="lead">It may not be published yet.</p><p><a class="btn" href="/case-studies/">Browse case studies</a></p>';return}
-   document.title=r.title+' | How I Made 1K Online';
-   const sec=(t,v)=>v?`<h2 style="margin-top:36px">${t}</h2><p>${esc(v).replace(/\n/g,'<br>')}</p>`:'';
-   storyBox.innerHTML=`<span class="tag">✓ Short screen video checked</span> <span class="tag">${esc(r.category)}</span>
-   <h1>${esc(r.title)}</h1>
-   <div class="story-receipt"><div class="stat"><strong>$${Number(r.revenue_usd).toLocaleString()}</strong><span>${esc(r.revenue_type||'revenue')}</span></div><div class="stat"><strong>${esc(r.time_to_1k||'—')}</strong><span>time to first $1K</span></div><div class="stat"><strong>${esc(r.cost_to_start||'—')}</strong><span>cost to start</span></div><div class="stat"><strong>${esc(r.product)}</strong><span>product</span></div></div>
-   ${sec('The idea',r.idea)}${sec('First customer',r.first_customer)}
-   <h2 style="margin-top:36px">Channels that worked</h2><p>${esc((r.channels||[]).join(', '))}</p>
-   <h2 style="margin-top:36px">Tools / stack</h2><p>${esc((r.tools||[]).join(', '))}</p>
-   ${sec('What worked',r.what_worked)}${sec('What failed',r.what_failed)}${sec('Numbers breakdown',r.numbers)}${sec('Lessons + advice',r.advice)}
-   <p style="margin-top:36px"><a class="btn" href="${esc(r.product_url)}" rel="noopener">Visit ${esc(r.product)} →</a> <a class="btn ghost" href="/submit/">Publish your case study</a></p>`;
-  }).catch(()=>{storyBox.innerHTML='<h1>Could not load this story.</h1><p><a class="btn" href="/case-studies/">Browse case studies</a></p>'});
- }
- // Claim prefill from curated profile
- const claim=new URLSearchParams(location.search).get('claim');
- if(claim){const pr=document.getElementById('product');if(pr&&!pr.value)pr.value=claim;
-  const u=new URLSearchParams(location.search).get('url');const ue=document.getElementById('url');if(u&&ue&&!ue.value)ue.value=u;
-  const st=document.getElementById('authstatus');if(st)st.textContent='Claiming '+claim+': sign in with Google, complete the wizard, and upload your short screen video. We will replace the featured profile with your builder-written case study.';}
+ msg('Checking sign-in…');boot().catch(e=>{show('gate');msg('Admin failed to load: '+(e.message||e)+' — reload, or sign in again.','err')});
 
 });
