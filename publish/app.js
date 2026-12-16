@@ -18,10 +18,25 @@ document.addEventListener('DOMContentLoaded',()=>{
  function fmt(a){return a>=1000?'$'+(Math.round(a/100)/10).toString().replace(/\.0$/,'')+'K':'$'+a}
  function title(){return `How I made ${fmt(amt())} with ${val('product')||'your product'}`}
  function show(i){cur=Math.max(0,Math.min(i,steps.length-1));steps.forEach((s,j)=>s.classList.toggle('active',j===cur));bars.forEach((b,j)=>b.classList.toggle('on',j<=cur));const t=document.getElementById('wtitle');if(t)t.textContent='Step '+(cur+1)+' of '+steps.length+' — '+steps[cur].dataset.title;build();window.scrollTo({top:0,behavior:'smooth'})}
- function fail(el,msg){el.setCustomValidity(msg);el.reportValidity();el.focus();el.addEventListener('input',()=>el.setCustomValidity(''),{once:true});return false}
+ function fail(el,msg){el.setCustomValidity(msg);el.setAttribute('aria-invalid','true');const box=el.id?document.getElementById(el.id+'error'):null;if(box){box.textContent=msg;box.hidden=false}el.reportValidity();el.focus();el.addEventListener('input',()=>{el.setCustomValidity('');el.removeAttribute('aria-invalid');if(box){box.textContent='';box.hidden=true}},{once:true});return false}
+ function proofLinkError(link){
+  const raw=(link||'').trim();if(!raw)return '';
+  if(/^data:image\//i.test(raw))return 'Screenshots are not accepted. Paste a link to your short screen video (Drive, Loom or YouTube unlisted), or upload the video file.';
+  if(!/^https?:\/\/[^\s]+\.[^\s]+/.test(raw))return 'Paste a full video link starting with https:// — or upload the short screen video instead.';
+  let u;try{u=new URL(raw)}catch(e){return 'Paste a full video link starting with https:// — or upload the short screen video instead.'}
+  const host=u.hostname.toLowerCase(),path=decodeURIComponent(u.pathname||'').toLowerCase(),full=(host+path+'?'+(u.search||'').toLowerCase());
+  const videoHosts=['drive.google.com','docs.google.com','loom.com','www.loom.com','youtube.com','www.youtube.com','m.youtube.com','youtu.be','vimeo.com','player.vimeo.com','streamable.com','wistia.com','fast.wistia.net','dropbox.com','www.dropbox.com'];
+  if(videoHosts.some(h=>host===h||host.endsWith('.'+h)))return '';
+  if(/\.(mp4|mov|webm|m4v|avi|mkv)(?:$|[?#])/i.test(path+(u.search||'')))return '';
+  const imgExt=/\.(png|jpe?g|gif|webp|svg|bmp|avif|ico|tiff?|heic|heif)(?:$|[?#&])/i;
+  const imgHosts=['imgur.com','i.imgur.com','ibb.co','i.ibb.co','postimages.org','i.postimg.cc','imgbb.com','pbs.twimg.com','images.unsplash.com','upload.wikimedia.org','staticflickr.com','live.staticflickr.com','cdn.pixabay.com','images.pexels.com'];
+  const imgPath=/(screenshot|screen[-_ ]?shot|screen[-_ ]?capture|\/images?\/|\/img\/|\/photos?\/|\/pictures?\/|image[-_ ]?upload|photo[-_ ]?upload)/i;
+  if(imgExt.test(path+(u.search||''))||imgHosts.some(h=>host===h||host.endsWith('.'+h))||host.startsWith('images.')||host.startsWith('img.')||imgPath.test(full))
+   return 'Screenshots are not accepted. That link looks like an image, not a video. Paste a link to your short screen video (Drive, Loom or YouTube unlisted), or upload the video file.';
+  return ''}
  function validStep(){for(const r of steps[cur].querySelectorAll('[required]')){if(r.type==='checkbox'){if(!r.checked)return fail(r,'Please confirm this to continue.')}else if(!r.value.trim()||(r.minLength>0&&r.value.trim().length<r.minLength)){return fail(r,r.minLength>0?`Please write at least ${r.minLength} characters — specific beats generic.`:'Please fill this in.')}else if(!r.checkValidity()){r.reportValidity();r.focus();return false}}
   if(cur===0&&amt()<=1000)return fail(document.getElementById('revenue'),'Revenue must be over $1,000 online to publish here. Come back when you cross it.');
-  if(cur===0){const link=val('proof');if(link&&!/^https?:\/\/[^\s]+\.[^\s]+/.test(link))return fail(document.getElementById('proof'),'Paste a full video link starting with https:// — or upload the short screen video instead.');
+  if(cur===0){const link=val('proof');const linkErr=proofLinkError(link);if(linkErr)return fail(document.getElementById('proof'),linkErr);
    if(!proofFile&&!link){const d=document.getElementById('proofdrop');if(d){d.scrollIntoView({behavior:'smooth',block:'center'});d.style.borderColor='#f04438'}return fail(document.getElementById('proof'),'Upload a short screen-record video showing your result — or paste a link to the video. Screenshots are not accepted. That video is the only proof we need.')}
    if(proofFile&&proofFile.type.startsWith('video/')&&proofFile.size>8*1024*1024&&!link)return fail(document.getElementById('proof'),'This video is over 8 MB. Paste a Drive, Loom or YouTube unlisted link for it instead.')}
   if(cur===2&&channels().length===0){alert('Pick at least one channel that actually brought customers.');return false}
@@ -42,6 +57,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   box.hidden=false;if(prompt)prompt.textContent='Tap to replace screen video';if(drop)drop.style.borderColor='';
   idbProof('put',file);
   const rm=document.getElementById('proofremove');if(rm)rm.onclick=()=>setProof(null);build()}
+ const proofInput=document.getElementById('proof');
+ if(proofInput)proofInput.addEventListener('blur',()=>{const err=proofLinkError(proofInput.value);const box=document.getElementById('prooferror');if(err){proofInput.setCustomValidity(err);proofInput.setAttribute('aria-invalid','true');if(box){box.textContent=err;box.hidden=false}}else{proofInput.setCustomValidity('');proofInput.removeAttribute('aria-invalid');if(box){box.textContent='';box.hidden=true}}});
  const pf=document.getElementById('prooffile');if(pf)pf.addEventListener('change',()=>setProof(pf.files[0]||null));
  const pd=document.getElementById('proofdrop');
  if(pd){['dragenter','dragover'].forEach(ev=>pd.addEventListener(ev,e=>{e.preventDefault();pd.classList.add('drag')}));['dragleave','drop'].forEach(ev=>pd.addEventListener(ev,e=>{e.preventDefault();pd.classList.remove('drag')}));

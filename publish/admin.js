@@ -21,7 +21,8 @@ function money(x){const n=Number(x);return isFinite(n)?'$'+n.toLocaleString():'â
 async function boot(){
  const d=await client();
  const {data:{user}}=await d.auth.getUser();
- if(!user){show('gate');msg('');return}
+ if(!user){show('gate');msg('');$('who').textContent='';const so=$('signout');if(so)so.style.display='none';return}
+ {const so=$('signout');if(so)so.style.display=''}
  $('who').textContent='Signed in as '+(user.email||'your Google account');
  const {data,error}=await d.rpc('admin_status');
  if(error){show('denied');$('deniedtitle').textContent='Admin setup not finished yet';

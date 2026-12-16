@@ -81,7 +81,7 @@ input,select,textarea{width:100%;padding:13px 14px;border:1px solid var(--line);
 footer{border-top:1px solid var(--line);padding:44px 0;color:var(--muted);font-size:14px}footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:24px}footer a{color:var(--muted);display:block;margin:6px 0}
 .prose{max-width:780px}.prose p,.prose li{color:#344054}.faq details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:10px 0}.faq summary{font-weight:800;cursor:pointer}
 .wizbar{display:flex;gap:8px;margin:24px 0}.wizbar span{flex:1;height:6px;border-radius:99px;background:var(--line)}.wizbar span.on{background:var(--green2)}
-.hint{color:var(--muted);font-size:13px;margin:4px 0 0}.count{float:right;color:var(--muted);font-size:12px;font-weight:600}.proofbox{background:var(--amberbg);border:1px solid #fedf89;border-radius:16px;padding:18px;margin-top:18px}.checkgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.checkgrid label{margin:0;font-weight:600;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 11px}.checkgrid input{width:auto;margin-right:7px}.gridform{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}@media(max-width:620px){.checkgrid,.gridform{grid-template-columns:1fr}}
+.hint{color:var(--muted);font-size:13px;margin:4px 0 0}.field-error{color:#b42318;font-size:13.5px;font-weight:700;margin:6px 0 0}input[aria-invalid="true"]{border-color:#f04438!important;outline:2px solid #fecdca}.count{float:right;color:var(--muted);font-size:12px;font-weight:600}.proofbox{background:var(--amberbg);border:1px solid #fedf89;border-radius:16px;padding:18px;margin-top:18px}.checkgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.checkgrid label{margin:0;font-weight:600;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 11px}.checkgrid input{width:auto;margin-right:7px}.gridform{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}@media(max-width:620px){.checkgrid,.gridform{grid-template-columns:1fr}}
 .uploadbox{display:grid;gap:5px;justify-items:center;text-align:center;background:#fff;border:2px dashed #a6f4c5;border-radius:16px;padding:24px 18px;margin:14px 0 4px;cursor:pointer;transition:border-color .18s,background .18s}
 .uploadbox:hover,.uploadbox.drag{border-color:var(--green2);background:#ecfdf3}
 .uploadbox strong{font-size:17px}.uploadbox small{color:var(--muted);font-size:13px;line-height:1.45}
@@ -188,10 +188,25 @@ document.addEventListener('DOMContentLoaded',()=>{
  function fmt(a){return a>=1000?'$'+(Math.round(a/100)/10).toString().replace(/\.0$/,'')+'K':'$'+a}
  function title(){return `How I made ${fmt(amt())} with ${val('product')||'your product'}`}
  function show(i){cur=Math.max(0,Math.min(i,steps.length-1));steps.forEach((s,j)=>s.classList.toggle('active',j===cur));bars.forEach((b,j)=>b.classList.toggle('on',j<=cur));const t=document.getElementById('wtitle');if(t)t.textContent='Step '+(cur+1)+' of '+steps.length+' — '+steps[cur].dataset.title;build();window.scrollTo({top:0,behavior:'smooth'})}
- function fail(el,msg){el.setCustomValidity(msg);el.reportValidity();el.focus();el.addEventListener('input',()=>el.setCustomValidity(''),{once:true});return false}
+ function fail(el,msg){el.setCustomValidity(msg);el.setAttribute('aria-invalid','true');const box=el.id?document.getElementById(el.id+'error'):null;if(box){box.textContent=msg;box.hidden=false}el.reportValidity();el.focus();el.addEventListener('input',()=>{el.setCustomValidity('');el.removeAttribute('aria-invalid');if(box){box.textContent='';box.hidden=true}},{once:true});return false}
+ function proofLinkError(link){
+  const raw=(link||'').trim();if(!raw)return '';
+  if(/^data:image\//i.test(raw))return 'Screenshots are not accepted. Paste a link to your short screen video (Drive, Loom or YouTube unlisted), or upload the video file.';
+  if(!/^https?:\/\/[^\s]+\.[^\s]+/.test(raw))return 'Paste a full video link starting with https:// — or upload the short screen video instead.';
+  let u;try{u=new URL(raw)}catch(e){return 'Paste a full video link starting with https:// — or upload the short screen video instead.'}
+  const host=u.hostname.toLowerCase(),path=decodeURIComponent(u.pathname||'').toLowerCase(),full=(host+path+'?'+(u.search||'').toLowerCase());
+  const videoHosts=['drive.google.com','docs.google.com','loom.com','www.loom.com','youtube.com','www.youtube.com','m.youtube.com','youtu.be','vimeo.com','player.vimeo.com','streamable.com','wistia.com','fast.wistia.net','dropbox.com','www.dropbox.com'];
+  if(videoHosts.some(h=>host===h||host.endsWith('.'+h)))return '';
+  if(/\.(mp4|mov|webm|m4v|avi|mkv)(?:$|[?#])/i.test(path+(u.search||'')))return '';
+  const imgExt=/\.(png|jpe?g|gif|webp|svg|bmp|avif|ico|tiff?|heic|heif)(?:$|[?#&])/i;
+  const imgHosts=['imgur.com','i.imgur.com','ibb.co','i.ibb.co','postimages.org','i.postimg.cc','imgbb.com','pbs.twimg.com','images.unsplash.com','upload.wikimedia.org','staticflickr.com','live.staticflickr.com','cdn.pixabay.com','images.pexels.com'];
+  const imgPath=/(screenshot|screen[-_ ]?shot|screen[-_ ]?capture|\/images?\/|\/img\/|\/photos?\/|\/pictures?\/|image[-_ ]?upload|photo[-_ ]?upload)/i;
+  if(imgExt.test(path+(u.search||''))||imgHosts.some(h=>host===h||host.endsWith('.'+h))||host.startsWith('images.')||host.startsWith('img.')||imgPath.test(full))
+   return 'Screenshots are not accepted. That link looks like an image, not a video. Paste a link to your short screen video (Drive, Loom or YouTube unlisted), or upload the video file.';
+  return ''}
  function validStep(){for(const r of steps[cur].querySelectorAll('[required]')){if(r.type==='checkbox'){if(!r.checked)return fail(r,'Please confirm this to continue.')}else if(!r.value.trim()||(r.minLength>0&&r.value.trim().length<r.minLength)){return fail(r,r.minLength>0?`Please write at least ${r.minLength} characters — specific beats generic.`:'Please fill this in.')}else if(!r.checkValidity()){r.reportValidity();r.focus();return false}}
   if(cur===0&&amt()<=1000)return fail(document.getElementById('revenue'),'Revenue must be over $1,000 online to publish here. Come back when you cross it.');
-  if(cur===0){const link=val('proof');if(link&&!/^https?:\/\/[^\s]+\.[^\s]+/.test(link))return fail(document.getElementById('proof'),'Paste a full video link starting with https:// — or upload the short screen video instead.');
+  if(cur===0){const link=val('proof');const linkErr=proofLinkError(link);if(linkErr)return fail(document.getElementById('proof'),linkErr);
    if(!proofFile&&!link){const d=document.getElementById('proofdrop');if(d){d.scrollIntoView({behavior:'smooth',block:'center'});d.style.borderColor='#f04438'}return fail(document.getElementById('proof'),'Upload a short screen-record video showing your result — or paste a link to the video. Screenshots are not accepted. That video is the only proof we need.')}
    if(proofFile&&proofFile.type.startsWith('video/')&&proofFile.size>8*1024*1024&&!link)return fail(document.getElementById('proof'),'This video is over 8 MB. Paste a Drive, Loom or YouTube unlisted link for it instead.')}
   if(cur===2&&channels().length===0){alert('Pick at least one channel that actually brought customers.');return false}
@@ -212,6 +227,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   box.hidden=false;if(prompt)prompt.textContent='Tap to replace screen video';if(drop)drop.style.borderColor='';
   idbProof('put',file);
   const rm=document.getElementById('proofremove');if(rm)rm.onclick=()=>setProof(null);build()}
+ const proofInput=document.getElementById('proof');
+ if(proofInput)proofInput.addEventListener('blur',()=>{const err=proofLinkError(proofInput.value);const box=document.getElementById('prooferror');if(err){proofInput.setCustomValidity(err);proofInput.setAttribute('aria-invalid','true');if(box){box.textContent=err;box.hidden=false}}else{proofInput.setCustomValidity('');proofInput.removeAttribute('aria-invalid');if(box){box.textContent='';box.hidden=true}}});
  const pf=document.getElementById('prooffile');if(pf)pf.addEventListener('change',()=>setProof(pf.files[0]||null));
  const pd=document.getElementById('proofdrop');
  if(pd){['dragenter','dragover'].forEach(ev=>pd.addEventListener(ev,e=>{e.preventDefault();pd.classList.add('drag')}));['dragleave','drop'].forEach(ev=>pd.addEventListener(ev,e=>{e.preventDefault();pd.classList.remove('drag')}));
@@ -521,7 +538,7 @@ body=f"""<div class="wrap hero"><span class="kicker">Builder submission wizard</
 <label>One-liner: what it does, for whom *</label><input id="tagline" required maxlength="120" placeholder="e.g. Turns a book idea into a KDP-ready paperback for first-time authors">
 <div class="gridform"><div><label>Category *</label><select id="category" required>{opts}</select></div>
 <div><label>Business model *</label><select id="model" required><option>Subscription (SaaS)</option><option>One-time sales</option><option>Freemium</option><option>Ads / sponsorship</option><option>Affiliate</option><option>Marketplace / commission</option><option>Productized service</option><option>Other</option></select></div></div>
-<div class="gridform"><div><label>Revenue made online (USD) *</label><input id="revenue" required inputmode="decimal" placeholder="e.g. 4240"><p class="hint">Must be over $1,000. This becomes your title: How I made $4K with [Product].</p></div>
+<div class="gridform"><div><label>Revenue made online (USD) *</label><input id="revenue" required inputmode="decimal" placeholder="e.g. 4240" aria-describedby="revenueerror"><p class="field-error" id="revenueerror" role="alert" hidden></p><p class="hint">Must be over $1,000. This becomes your title: How I made $4K with [Product].</p></div>
 <div><label>Revenue type + period *</label><select id="revtype" required><option>Total revenue</option><option>Monthly revenue</option><option>Monthly recurring revenue</option></select><input id="revperiod" required placeholder="Period, e.g. Jan–Jun 2026 / last 30 days" style="margin-top:8px"></div></div>
 <div class="proofbox"><h3>Show your result — short screen video *</h3>
 <p class="hint" style="font-size:14px">That is the only proof. No ownership checks, nothing technical. Record your screen for <strong>30-60 seconds</strong> showing revenue over $1K, then upload that video. Screenshots are not accepted. Private, never published. Hide customer names, emails and bank details.</p>
@@ -529,7 +546,7 @@ body=f"""<div class="wrap hero"><span class="kicker">Builder submission wizard</
 <input id="prooffile" class="sr-only-file" type="file" accept="video/mp4,video/quicktime,video/webm">
 <div class="proof-preview" id="proofpreview" hidden></div>
 <p class="orline">or paste a link</p>
-<label>Link to your screen video</label><input id="proof" type="url" inputmode="url" placeholder="https://drive.google.com/… or Loom / YouTube unlisted link">
+<label>Link to your screen video</label><input id="proof" type="url" inputmode="url" placeholder="https://drive.google.com/… or Loom / YouTube unlisted link" aria-describedby="prooferror"><p class="field-error" id="prooferror" role="alert" hidden></p>
 <p class="hint">The video link must open for us and show the amount over $1K. Make sure sharing is set so anyone with the link can view it.</p>
 <label>Where is the video from?</label><select id="provider"><option>Stripe</option><option>Gumroad</option><option>Paddle</option><option>Lemon Squeezy</option><option>PayPal</option><option>App Store / Google Play</option><option>Shopify / WooCommerce</option><option>Other</option></select></div>
 <div class="wnav"><span></span><button class="btn" data-next type="button">Continue</button></div></div>
@@ -630,7 +647,8 @@ function money(x){const n=Number(x);return isFinite(n)?'$'+n.toLocaleString():'�
 async function boot(){
  const d=await client();
  const {data:{user}}=await d.auth.getUser();
- if(!user){show('gate');msg('');return}
+ if(!user){show('gate');msg('');$('who').textContent='';const so=$('signout');if(so)so.style.display='none';return}
+ {const so=$('signout');if(so)so.style.display=''}
  $('who').textContent='Signed in as '+(user.email||'your Google account');
  const {data,error}=await d.rpc('admin_status');
  if(error){show('denied');$('deniedtitle').textContent='Admin setup not finished yet';
@@ -720,7 +738,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 admin_body="""<div class="admin-shell">
 <div class="admin-head"><div><span class="kicker">Private · owner only</span><h1>Admin — submissions</h1>
 <p class="lead" style="margin:0">Go through each story, watch the private proof video, then Accept or Reject.</p>
-<p class="hint" id="who"></p></div><button class="btn ghost" id="signout" type="button">Sign out</button></div>
+<p class="hint" id="who"></p></div><button class="btn ghost" id="signout" type="button" style="display:none">Sign out</button></div>
 <div class="admin-msg" id="adminmsg" role="status" aria-live="polite" style="display:none"></div>
 
 <div class="admin-card center" id="gate" style="display:none"><span class="tag">Secure admin</span>
