@@ -67,6 +67,7 @@ function card(r){const x=r.submission_data||{};
  <p class="sub-meta">Product: ${safeUrl(r.product_url)?`<a href="${esc(r.product_url)}" target="_blank" rel="noopener noreferrer">${esc(r.product_url)}</a>`:esc(r.product_url)}
  ${x.email?` · Contact: <a href="mailto:${esc(x.email)}">${esc(x.email)}</a>`:''}
  ${x.tagline?`<br>${esc(x.tagline)}`:''}</p>
+ ${x.featured_image_data||x.featured_image_url?`<img class="story-img" src="${esc(x.featured_image_data||x.featured_image_url)}" alt="${esc(x.featured_image_alt||r.title)}" width="1200" height="630" loading="lazy">`:'<p class="admin-msg err">No featured image on this submission.</p>'}
  <div id="detail-${esc(r.id)}"></div>
  <div class="sub-actions"><button class="btn ghost" data-detail="${esc(r.id)}" type="button">Read full story + proof video</button>
  ${r.status!=='published'?`<button class="btn" data-act="accept" data-id="${esc(r.id)}" type="button">✓ Accept &amp; publish</button>`:''}

@@ -93,6 +93,8 @@ footer{border-top:1px solid var(--line);padding:44px 0;color:var(--muted);font-s
 .proof-file span{flex:1}.proof-remove{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;min-height:40px}
 .orline{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;margin:20px 0 2px}
 .orline:before,.orline:after{content:"";flex:1;height:1px;background:var(--line)}
+.story-img{width:100%;aspect-ratio:1200/630;object-fit:cover;border-radius:14px;display:block;margin-bottom:14px;background:#f2f4f7}
+.story-hero-img{width:100%;aspect-ratio:1200/630;object-fit:cover;border-radius:20px;display:block;margin:22px 0}
 .curated-badge{display:inline-block;background:#175cd3;color:#fff;font-size:11px;font-weight:900;letter-spacing:.08em;padding:4px 10px;border-radius:999px}
 .curated-banner{background:#eff8ff;border:2px solid #b2ddff;border-radius:16px;padding:16px 18px;margin:22px 0;font-weight:600}
 .curated-banner strong{color:#175cd3}
@@ -212,12 +214,33 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(cur===0&&amt()<=1000)return fail(document.getElementById('revenue'),'Revenue must be over $1,000 online to publish here. Come back when you cross it.');
   if(cur===0){const link=val('proof');const linkErr=proofLinkError(link);if(linkErr)return fail(document.getElementById('proof'),linkErr);
    if(!proofFile&&!link){const d=document.getElementById('proofdrop');if(d){d.scrollIntoView({behavior:'smooth',block:'center'});d.style.borderColor='#f04438'}return fail(document.getElementById('proof'),'Upload a short screen-record video showing your result — or paste a link to the video. Screenshots are not accepted. That video is the only proof we need.')}
-   if(proofFile&&proofFile.type.startsWith('video/')&&proofFile.size>8*1024*1024&&!link)return fail(document.getElementById('proof'),'This video is over 8 MB. Paste a Drive, Loom or YouTube unlisted link for it instead.')}
+   if(proofFile&&proofFile.type.startsWith('video/')&&proofFile.size>8*1024*1024&&!link)return fail(document.getElementById('proof'),'This video is over 8 MB. Paste a Drive, Loom or YouTube unlisted link for it instead.');
+   const imgLink=val('imgurl');
+   if(imgLink&&!/^https?:\/\/[^\s]+\.[^\s]+/.test(imgLink))return fail(document.getElementById('imgurl'),'Paste a full featured image link starting with https:// — or upload the image instead.');
+   if(!imgData&&!imgLink){const d=document.getElementById('imgdrop');if(d){d.scrollIntoView({behavior:'smooth',block:'center'});d.style.borderColor='#f04438'}return fail(document.getElementById('imgurl'),'Every story needs a featured image. Upload one or paste an image link.')}}
   if(cur===2&&channels().length===0){alert('Pick at least one channel that actually brought customers.');return false}
   return true}
  document.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>{if(validStep())show(cur+1)});
  document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show(cur-1));
  let proofFile=null,proofURL='';
+ let imgData='',imgName='';
+ function setImg(file){const box=document.getElementById('imgpreview'),prompt=document.getElementById('imgprompt');if(!box)return;
+  if(!file){imgData='';imgName='';box.hidden=true;box.innerHTML='';if(prompt)prompt.textContent='Tap to upload featured image';build();return}
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type)){alert('Please upload a JPG, PNG or WebP featured image.');return}
+  const url=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const scale=Math.min(1,1200/im.width),cv=document.createElement('canvas');
+   cv.width=Math.round(im.width*scale);cv.height=Math.round(im.height*scale);
+   cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+   imgData=cv.toDataURL('image/jpeg',0.82);imgName=file.name;URL.revokeObjectURL(url);
+   box.innerHTML=`<img src="${imgData}" alt="Featured image preview" style="width:100%;border-radius:14px;display:block"><div class="proof-file"><span>✓ Featured image ready: ${file.name}</span><button class="proof-remove" id="imgremove" type="button">Remove</button></div>`;
+   box.hidden=false;if(prompt)prompt.textContent='Tap to replace featured image';
+   const rm=document.getElementById('imgremove');if(rm)rm.onclick=()=>{const inp=document.getElementById('imgfile');if(inp)inp.value='';setImg(null)};
+   try{localStorage.setItem('howimade1k-img',imgData)}catch(e){}
+   build()};
+  im.onerror=()=>alert('That image could not be read. Try another JPG, PNG or WebP.');
+  im.src=url}
+ const imgInput=document.getElementById('imgfile');if(imgInput)imgInput.addEventListener('change',()=>setImg(imgInput.files[0]||null));
+ try{const savedImg=localStorage.getItem('howimade1k-img');if(savedImg){imgData=savedImg;const box=document.getElementById('imgpreview');if(box){box.innerHTML=`<img src="${imgData}" alt="Featured image preview" style="width:100%;border-radius:14px;display:block"><div class="proof-file"><span>✓ Featured image restored from your draft</span><button class="proof-remove" id="imgremove" type="button">Remove</button></div>`;box.hidden=false;const rm=document.getElementById('imgremove');if(rm)rm.onclick=()=>{try{localStorage.removeItem('howimade1k-img')}catch(e){}setImg(null)}}}}catch(e){}
  function proofKind(){return proofFile?'Short screen video':(val('proof')?'Screen video link':'')}
  function proofDesc(){const bits=[];if(proofFile)bits.push(`${proofKind()} attached: ${proofFile.name} (${(proofFile.size/1048576).toFixed(1)} MB)`);if(val('proof'))bits.push(val('proof'));return bits.join(' · ')}
  function setProof(file){const box=document.getElementById('proofpreview'),prompt=document.getElementById('proofprompt'),drop=document.getElementById('proofdrop');if(!box)return;
@@ -239,7 +262,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  pd.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f){try{const dt=new DataTransfer();dt.items.add(f);pf.files=dt.files}catch(err){}setProof(f)}})}
  function build(){const o=document.getElementById('packet');if(!o)return;const tt=document.getElementById('storytitle');if(tt)tt.textContent=title();
   document.querySelectorAll('[data-count]').forEach(c=>{const el=document.getElementById(c.dataset.count);if(el)c.textContent=el.value.trim().length+' / '+el.minLength+' min'});
-  o.value=`# ${title()}\n\n## Receipt\nBuilder: ${val('builder')} (${val('role')})\nProduct: ${val('product')} — ${val('url')}\nOne-liner: ${val('tagline')}\nCategory: ${val('category')} | Business model: ${val('model')}\nRevenue: ${val('revenue')} (${val('revtype')}, ${val('revperiod')}) via ${val('provider')}\nResult screen video (private, never published): ${proofDesc()}\nLaunched: ${val('launch')} | Time to first sale: ${val('firstsale')} | Time to first $1K: ${val('timeline')}\nCost to start: ${val('cost')} | Monthly costs now: ${val('monthlycost')}\nPricing: ${val('pricing')} | Paying customers: ${val('customers')} | Team: ${val('team')}\nTools/stack: ${val('tools')}\nChannels (ranked by customers): ${channels().join(', ')}\nFirst 10 customers: ${val('first10')}\n\n## The idea\n${val('idea')}\n\n## Building it\n${val('buildstory')}\n\n## Launch + first customer\n${val('first')}\n\n## What worked (exact tactics + numbers)\n${val('worked')}\n\n## What failed / mistakes\n${val('failed')}\n\n## Numbers breakdown\n${val('numbers')}\n\n## Lessons + advice\n${val('advice')}\n\n## Links\nProduct/backlink: ${val('url')}\nBuilder social: ${val('social')}\nContact (private): ${val('email')}\n`}
+  o.value=`# ${title()}\n\n## Receipt\nBuilder: ${val('builder')} (${val('role')})\nProduct: ${val('product')} — ${val('url')}\nOne-liner: ${val('tagline')}\nCategory: ${val('category')} | Business model: ${val('model')}\nRevenue: ${val('revenue')} (${val('revtype')}, ${val('revperiod')}) via ${val('provider')}\nResult screen video (private, never published): ${proofDesc()}\nFeatured image: ${imgName?('uploaded '+imgName):val('imgurl')}\nFeatured image alt: ${val('imgalt')}\nLaunched: ${val('launch')} | Time to first sale: ${val('firstsale')} | Time to first $1K: ${val('timeline')}\nCost to start: ${val('cost')} | Monthly costs now: ${val('monthlycost')}\nPricing: ${val('pricing')} | Paying customers: ${val('customers')} | Team: ${val('team')}\nTools/stack: ${val('tools')}\nChannels (ranked by customers): ${channels().join(', ')}\nFirst 10 customers: ${val('first10')}\n\n## The idea\n${val('idea')}\n\n## Building it\n${val('buildstory')}\n\n## Launch + first customer\n${val('first')}\n\n## What worked (exact tactics + numbers)\n${val('worked')}\n\n## What failed / mistakes\n${val('failed')}\n\n## Numbers breakdown\n${val('numbers')}\n\n## Lessons + advice\n${val('advice')}\n\n## Links\nProduct/backlink: ${val('url')}\nBuilder social: ${val('social')}\nContact (private): ${val('email')}\n`}
  // autosave draft locally
  const form=document.getElementById('wizard');
  if(form){try{const saved=JSON.parse(localStorage.getItem('howimade1k-draft')||'{}');Object.entries(saved).forEach(([k,v])=>{const el=document.getElementById(k);if(el&&el.type!=='checkbox'&&el.type!=='file')el.value=v});(saved._channels||[]).forEach(c=>{const el=document.querySelector(`input[name=channel][value="${c}"]`);if(el)el.checked=true})}catch(e){}
@@ -299,7 +322,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     try{sessionStorage.setItem('howimade1k-awaiting-auth','1')}catch(e){}
     const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/submit/'}});
     if(error)throw error;return}
-   const extra={builder:val('builder'),role:val('role'),tagline:val('tagline'),model:val('model'),revperiod:val('revperiod'),provider:val('provider'),proof_type:proofKind(),proof_link:val('proof'),proof_file_name:proofFile?proofFile.name:'',proof_file_size:proofFile?proofFile.size:0,launch:val('launch'),firstsale:val('firstsale'),monthlycost:val('monthlycost'),pricing:val('pricing'),customers:val('customers'),team:val('team'),first10:val('first10'),buildstory:val('buildstory'),social:val('social'),email:val('email')};
+   const extra={builder:val('builder'),role:val('role'),tagline:val('tagline'),model:val('model'),revperiod:val('revperiod'),provider:val('provider'),proof_type:proofKind(),proof_link:val('proof'),proof_file_name:proofFile?proofFile.name:'',proof_file_size:proofFile?proofFile.size:0,launch:val('launch'),firstsale:val('firstsale'),monthlycost:val('monthlycost'),pricing:val('pricing'),customers:val('customers'),team:val('team'),first10:val('first10'),buildstory:val('buildstory'),social:val('social'),email:val('email'),featured_image_url:val('imgurl'),featured_image_data:imgData,featured_image_alt:val('imgalt')};
    Object.assign(extra,await proofPayload(db,user));
    const baseSlug=title().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);
    let lastErr=null;
@@ -314,7 +337,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    if(lastErr)throw lastErr;
    sb.textContent='Submitted ✓ Pending review';
    submitMsg('Submitted ✓ Your case study is now pending review. We check your short screen video privately — it is never published. You will hear from us at your contact email.',false);
-   try{localStorage.removeItem('howimade1k-draft')}catch(e){}
+   try{localStorage.removeItem('howimade1k-draft');localStorage.removeItem('howimade1k-img')}catch(e){}
    idbProof('del');
   }catch(e){sb.disabled=false;sb.textContent='Submit case study';
    submitMsg('Submission failed: '+((e&&e.message)||'please try again')+'. Your draft is still saved on this device — you can also download the packet below.',true)}};
@@ -326,14 +349,14 @@ document.addEventListener('DOMContentLoaded',()=>{
   const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const bucket=v=>v>=10000?'10k-plus':v>=5000?'5k-10k':'1k-5k';
   const catSlug={'Micro SaaS':'micro-saas','AI Tools':'ai-tools','Digital Products':'digital-products','Apps & Extensions':'apps','Content Sites':'content-sites','E-commerce':'ecommerce','Productized Services':'services','No-Code':'no-code','Solo Builders':'solo-builders','Side Projects':'side-projects'};
-  fetch((window.HOWIMADE1K||{}).supabaseUrl+'/rest/v1/published_case_studies?select=title,slug,product,category,revenue_usd,revenue_type,time_to_1k,cost_to_start&order=published_at.desc',
+  fetch((window.HOWIMADE1K||{}).supabaseUrl+'/rest/v1/published_case_studies?select=*&order=published_at.desc',
    {headers:{apikey:(window.HOWIMADE1K||{}).supabaseAnonKey,Authorization:'Bearer '+(window.HOWIMADE1K||{}).supabaseAnonKey}})
   .then(r=>r.ok?r.json():[]).then(rows=>{
    rows=(rows||[]).filter(r=>!catFilter||r.category===catFilter);
    const empty=document.getElementById('realempty');
    if(!rows.length){realBox.innerHTML='';return}
    if(empty)empty.style.display='none';
-   realBox.innerHTML=rows.map(r=>`<a class="card story-card" data-card data-cat="${esc(catSlug[r.category]||'')}" data-rev="${bucket(r.revenue_usd)}" href="/case-studies/story/?slug=${encodeURIComponent(r.slug)}"><span class="tag">✓ Screen video checked</span> <span class="tag">${esc(r.category)}</span><p class="story-rev">$${Number(r.revenue_usd).toLocaleString()}</p><h3>${esc(r.title)}</h3><p class="story-meta">${esc(r.revenue_type||'')} · ${esc(r.time_to_1k||'')} to first $1K · Cost to start ${esc(r.cost_to_start||'')}</p><p><strong>Read case study →</strong></p></a>`).join('');
+   realBox.innerHTML=rows.map(r=>`<a class="card story-card" data-card data-cat="${esc(catSlug[r.category]||'')}" data-rev="${bucket(r.revenue_usd)}" href="/case-studies/story/?slug=${encodeURIComponent(r.slug)}"><img class="story-img" src="${esc(r.featured_image_data||r.featured_image_url||'/og.png')}" alt="${esc(r.featured_image_alt||r.title)}" width="1200" height="630" loading="lazy"><span class="tag">✓ Screen video checked</span> <span class="tag">${esc(r.category)}</span><p class="story-rev">$${Number(r.revenue_usd).toLocaleString()}</p><h3>${esc(r.title)}</h3><p class="story-meta">${esc(r.revenue_type||'')} · ${esc(r.time_to_1k||'')} to first $1K · Cost to start ${esc(r.cost_to_start||'')}</p><p><strong>Read case study →</strong></p></a>`).join('');
    filt();
   }).catch(()=>{});
  }
@@ -350,7 +373,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    document.title=r.title+' | How I Made 1K Online';
    const sec=(t,v)=>v?`<h2 style="margin-top:36px">${t}</h2><p>${esc(v).replace(/\n/g,'<br>')}</p>`:'';
    storyBox.innerHTML=`<span class="tag">✓ Short screen video checked</span> <span class="tag">${esc(r.category)}</span>
-   <h1>${esc(r.title)}</h1>
+   <h1>${esc(r.title)}</h1><img class="story-hero-img" src="${esc(r.featured_image_data||r.featured_image_url||'/og.png')}" alt="${esc(r.featured_image_alt||r.title)}" width="1200" height="630">
    <div class="story-receipt"><div class="stat"><strong>$${Number(r.revenue_usd).toLocaleString()}</strong><span>${esc(r.revenue_type||'revenue')}</span></div><div class="stat"><strong>${esc(r.time_to_1k||'—')}</strong><span>time to first $1K</span></div><div class="stat"><strong>${esc(r.cost_to_start||'—')}</strong><span>cost to start</span></div><div class="stat"><strong>${esc(r.product)}</strong><span>product</span></div></div>
    ${sec('The idea',r.idea)}${sec('First customer',r.first_customer)}
    <h2 style="margin-top:36px">Channels that worked</h2><p>${esc((r.channels||[]).join(', '))}</p>
@@ -373,7 +396,8 @@ LOGO = f'<a class="logo" href="/" aria-label="How I Made 1K Online home"><img cl
 SEARCH_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>'
 
 ORG={"@type":"Organization","@id":BASE+"/#org","name":"How I Made 1K Online","url":BASE+"/","logo":BASE+"/logo.svg","description":"Builder-written case studies from products that made over $1,000 online. Only proof: a short screen video of the result, checked privately."}
-def page(path,title,desc,body,schema=None,noindex=False):
+def page(path,title,desc,body,schema=None,noindex=False,og_image=None):
+    og=og_image or (BASE+"/og.png")
     url=BASE+("/"+path+"/" if path else "/")
     crumbs=[{"@type":"ListItem","position":1,"name":"Home","item":BASE+"/"}]
     parts=[x for x in path.split("/") if x]
@@ -392,8 +416,8 @@ def page(path,title,desc,body,schema=None,noindex=False):
     html=f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}"><meta name="robots" content="{robots}"><link rel="canonical" href="{url}">
 <meta name="theme-color" content="#027a48"><meta name="author" content="How I Made 1K Online">
-<meta property="og:site_name" content="How I Made 1K Online"><meta property="og:locale" content="en_US"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}"><meta property="og:type" content="website"><meta property="og:image" content="{BASE}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="How I Made 1K Online — real builder case studies over $1,000">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title}"><meta name="twitter:description" content="{desc}"><meta name="twitter:image" content="{BASE}/og.png">
+<meta property="og:site_name" content="How I Made 1K Online"><meta property="og:locale" content="en_US"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}"><meta property="og:type" content="website"><meta property="og:image" content="{og}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="How I Made 1K Online — real builder case studies over $1,000">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title}"><meta name="twitter:description" content="{desc}"><meta name="twitter:image" content="{og}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="How I Made 1K Online case studies" href="/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
@@ -501,6 +525,7 @@ DEMOS=[
 def demo_card(d,filterable=False):
     attrs=f' data-card data-cat="{d["cat"]}" data-rev="{d["bucket"]}"' if filterable else ''
     return (f'<a class="card story-card"{attrs} href="/case-studies/{d["slug"]}/">'
+      f'<img class="story-img" src="/featured/{d["slug"]}.webp" alt="Demo story: How I made {d["rev"]} with {d["product"]} — example image" width="1200" height="630" loading="lazy">'
       f'<span class="demo-badge">DEMO</span> <span class="tag">{d["catname"]}</span>'
       f'<p class="story-rev">{d["rev"]}</p><h3>How I made {d["rev"]} with {d["product"]}</h3>'
       f'<p>{d["tagline"]}</p><p class="story-meta">Demo story · {d["time1k"]} to first $1K · Cost to start {d["cost"]}</p>'
@@ -525,13 +550,20 @@ def featured_label(c):
     if "Indie Hackers" in src: return "Featured · Founder-reported on Indie Hackers"
     if "Starter Story" in src: return "Featured · Founder-reported on Starter Story"
     return "Featured · Revenue as stated by "+src
+def rev_short(v):
+    try: v=float(v)
+    except: return "$1K"
+    return ("$"+f"{v/1000:.1f}".replace(".0","")+"K") if v>=1000 else f"${v:,.0f}"
+def story_title(c): return f"How I made {rev_short(c.get('revenue_value'))} with {c['product']}"
+def featured_img(c): return f"/featured/{c['slug']}.webp"
 def curated_card(c,filterable=False):
     attrs=f' data-card data-cat="{CATSLUG.get(c["category"],"")}" data-rev="{bucket_of(c.get("revenue_value"))}"' if filterable else ''
     return (f'<a class="card story-card"{attrs} href="/curated/{c["slug"]}/">'
+      f'<img class="story-img" src="{featured_img(c)}" alt="{esc(story_title(c))} — featured image" width="1200" height="630" loading="lazy">'
       f'<span class="curated-badge">FEATURED</span> <span class="tag">{esc(c["category"])}</span>'
-      f'<p class="story-rev">{esc(c["revenue_display"])}</p><h3>{esc(c["product"])}</h3>'
-      f'<p>{esc(c["tagline"])}</p><p class="story-meta">{esc(featured_label(c))}</p>'
-      f'<p><strong>View featured profile →</strong></p></a>')
+      f'<p class="story-rev">{esc(c["revenue_display"])}</p><h3>{esc(story_title(c))}</h3>'
+      f'<p>{esc(c["tagline"])}</p>'
+      f'<p><strong>Read the story →</strong></p></a>')
 CURATED_CARDS="".join(curated_card(c) for c in CURATED)
 CURATED_CARDS_FILTER="".join(curated_card(c,True) for c in CURATED)
 
@@ -596,7 +628,7 @@ for s,n,d in CATS:
 for d in DEMOS:
     banner='<div class="demo-banner"><span class="demo-badge">DEMO</span> <strong>Demo story — example only.</strong> This is not a real builder, product or revenue. It shows exactly how a real published case study will look.</div>'
     body=f"""<div class="wrap hero prose" style="max-width:860px"><span class="demo-badge">DEMO</span> <span class="tag">{d['catname']}</span>
-<h1>How I made {d['rev']} with {d['product']}</h1><p class="lead">{d['tagline']}</p>{banner}
+<h1>How I made {d['rev']} with {d['product']}</h1><p class="lead">{d['tagline']}</p><img class="story-hero-img" src="/featured/{d['slug']}.webp" alt="Demo story: How I made {d['rev']} with {d['product']} — example image" width="1200" height="630">{banner}
 <div class="story-receipt"><div class="stat"><strong>{d['rev']}</strong><span>{d['revfull']} (demo)</span></div><div class="stat"><strong>{d['time1k']}</strong><span>time to first $1K</span></div><div class="stat"><strong>{d['cost']}</strong><span>cost to start</span></div><div class="stat"><strong>{d['customers'].split()[0]}</strong><span>paying customers</span></div></div>
 <div class="receipt"><div><span>PRODUCT</span><strong>{d['product']} (demo)</strong></div><div><span>BUILDER</span><strong>{d['builder']} · {d['role']}</strong></div><div><span>LAUNCHED</span><strong>{d['launch']}</strong></div><div><span>FIRST SALE</span><strong>{d['firstsale']}</strong></div><div><span>PRICING</span><strong>{d['pricing']}</strong></div><div><span>MONTHLY COSTS</span><strong>{d['monthly']}</strong></div><div><span>TEAM</span><strong>{d['team']}</strong></div><p><span class="stamp">DEMO · OVER $1K</span></p></div>
 <h2 style="margin-top:40px">The idea</h2><p>{d['idea']}</p>
@@ -613,18 +645,40 @@ for d in DEMOS:
 <p><a class="btn" href="/submit/">Publish your real case study</a> <a class="btn ghost" href="/case-studies/">All stories</a></p></div>"""
     urls.append(page(f"case-studies/{d['slug']}",f"[DEMO] How I made {d['rev']} with {d['product']} | How I Made 1K Online",f"Demo example story (not real): how a {d['catname'].lower()} product could make {d['rev']} online. Real stories need a short screen video of the result.",body,noindex=True))
 
-# CURATED detail pages (indexable: substantial, sourced, clearly labelled not founder-submitted)
+# CURATED detail pages: full form sections from public sources, featured image, title format
 for c in CURATED:
     claim=f"/submit/?claim={esc(c['product'])}&url={esc(c['product_url'])}"
-    founder=f"<div><span>FOUNDER</span><strong>{esc(c['founder'])}</strong></div>" if c.get("founder") else ""
+    nd="Not publicly disclosed yet — the founder can add this when claiming the profile."
+    def f(key,fallback=None): return esc(c.get(key) or fallback or nd)
+    def sec(title,key,fallback=None):
+        return f'<h2 style="margin-top:40px">{title}</h2><p>{f(key,fallback)}</p>'
+    chans=c.get("channels") or []
+    chans_html=", ".join(esc(x) for x in chans) if chans else nd
+    receipt_rows=[("PRODUCT",c["product"]),("BUILDER",c.get("founder") or nd),("CATEGORY",c["category"]),
+      ("BUSINESS MODEL",c.get("model") or nd),("REVENUE",c["revenue_display"]),("LAUNCHED",c.get("launch") or nd),
+      ("FIRST SALE",c.get("first_sale") or nd),("TIME TO FIRST $1K",c.get("time_to_1k") or nd),
+      ("COST TO START",c.get("cost_to_start") or nd),("PRICING",c.get("pricing") or nd),
+      ("PAYING CUSTOMERS",c.get("customers") or nd),("MONTHLY COSTS",c.get("monthly_costs") or nd),
+      ("TEAM",c.get("team") or nd),("TOOLS / STACK",c.get("tools") or nd)]
+    receipt="".join(f"<div><span>{k}</span><strong>{esc(v)}</strong></div>" for k,v in receipt_rows)
     body=f"""<div class="wrap hero prose" style="max-width:860px"><span class="curated-badge">FEATURED</span> <span class="tag">{esc(c['category'])}</span>
-<h1>{esc(c['product'])} made {esc(c['revenue_display'])} online</h1><p class="lead">{esc(c['tagline'])}</p>
-<div class="receipt"><div><span>PRODUCT</span><strong>{esc(c['product'])}</strong></div>{founder}<div><span>CATEGORY</span><strong>{esc(c['category'])}</strong></div><div><span>REVENUE</span><strong>{esc(c['revenue_display'])}</strong></div><p><span class="stamp">FEATURED · OVER $1K</span></p></div>
-<h2 style="margin-top:40px">What {esc(c['product'])} does</h2><p>{esc(c['tagline'])}</p><p>{esc(c.get('about',''))}</p>
-<h2>Are you the founder of {esc(c['product'])}?</h2><p>Claim this profile: publish your own builder-written case study — timeline, exact channels, numbers, mistakes — and upload a short screen-record video of your result. We check it privately, replace this featured profile with your real story, and link back to your product.</p>
-<p><a class="btn" href="{claim}">Claim {esc(c['product'])} — submit your case study</a> <a class="btn ghost" href="/case-studies/">All stories</a></p>
-<p class="hint" style="font-size:13px;margin-top:36px;border-top:1px solid var(--line);padding-top:14px">{esc(featured_label(c))} · Source: <a href="{esc(c['source_url'])}" rel="noopener" target="_blank">{esc(c['source_name'])}{(' · '+esc(c['source_date'])) if c.get('source_date') else ''} ↗</a> · <a href="{esc(c['product_url'])}" rel="noopener" target="_blank">Visit {esc(c['product'])} ↗</a><br>Featured profile compiled from that public source, not a builder-written case study submitted to How I Made 1K Online. Figures change over time.</p></div>"""
-    urls.append(page(f"curated/{c['slug']}",f"{c['product']} made {c.get('revenue_short',c['revenue_display'])} online (featured)",f"{c['product']}: {c['tagline']} {featured_label(c)}. Source: {c['source_name']}. Founder can claim this featured profile.",body,{"@type":"Article","headline":f"{c['product']} made {c['revenue_display']} online","about":{"@type":"Product","name":c['product'],"url":c['product_url']},"citation":c['source_url'],"author":{"@id":BASE+"/#org"}}))
+<h1>{esc(story_title(c))}</h1><p class="lead">{esc(c['tagline'])}</p>
+<img class="story-hero-img" src="{featured_img(c)}" alt="{esc(story_title(c))} — featured image" width="1200" height="630">
+<div class="story-receipt"><div class="stat"><strong>{esc(c['revenue_display'])}</strong><span>revenue</span></div><div class="stat"><strong>{f('time_to_1k','—')}</strong><span>time to first $1K</span></div><div class="stat"><strong>{f('cost_to_start','—')}</strong><span>cost to start</span></div><div class="stat"><strong>{esc((c.get('customers') or '—').split()[0])}</strong><span>paying customers</span></div></div>
+<div class="receipt">{receipt}<p><span class="stamp">FEATURED · OVER $1K</span></p></div>
+{sec("The idea","idea",c["tagline"]+" "+c.get("about",""))}
+{sec("Building the first version","build")}
+{sec("First customer","first_customer")}
+{sec("First 10 customers","first10")}
+<h2 style="margin-top:40px">Channels that worked</h2><p>{chans_html}</p>
+{sec("Tools / stack","tools")}
+{sec("What worked","worked")}
+{sec("What failed","failed")}
+{sec("Numbers breakdown","numbers",f"{c['product']} is at {c['revenue_display']} ({featured_label(c).lower()}). Pricing: {c.get('pricing') or nd}")}
+{sec("Lessons + advice","advice")}
+<p style="margin-top:36px"><a class="btn" href="{esc(c['product_url'])}" rel="noopener" target="_blank">Visit {esc(c['product'])} →</a> <a class="btn ghost" href="/case-studies/">All stories</a></p>
+<p class="hint" style="font-size:13px;margin-top:36px;border-top:1px solid var(--line);padding-top:14px">{esc(featured_label(c))} · Source: <a href="{esc(c['source_url'])}" rel="noopener" target="_blank">{esc(c['source_name'])}{(' · '+esc(c['source_date'])) if c.get('source_date') else ''} ↗</a>{''.join(f' · <a href="{esc(u)}" rel="noopener" target="_blank">source ↗</a>' for u in (c.get('sources') or [])[:4])}<br>Featured profile compiled from public sources, not a builder-written case study submitted to How I Made 1K Online. Figures change over time. Founder? <a href="{claim}">Claim this profile</a> with your own case study and short screen video.</p></div>"""
+    urls.append(page(f"curated/{c['slug']}",f"{story_title(c)} | How I Made 1K Online",f"{story_title(c)}: {c['tagline']} {featured_label(c)}. Source: {c['source_name']}.",body,{"@type":"Article","headline":story_title(c),"image":BASE+featured_img(c),"about":{"@type":"Product","name":c['product'],"url":c['product_url']},"citation":c['source_url'],"author":{"@id":BASE+"/#org"}},og_image=BASE+featured_img(c)))
 # Dynamic real story page (client-rendered from public view)
 urls.append(page("case-studies/story","Case study | How I Made 1K Online","Builder-written case study from a product that made over $1,000 online, short screen video checked before publishing.",'<div class="wrap hero prose" style="max-width:860px" id="storydetail"><h1>Loading case study…</h1></div>',noindex=True))
 
@@ -653,6 +707,14 @@ body=f"""<div class="wrap hero"><span class="kicker">Builder submission wizard</
 <label>Link to your screen video</label><input id="proof" type="url" inputmode="url" placeholder="https://drive.google.com/… or Loom / YouTube unlisted link" aria-describedby="prooferror"><p class="field-error" id="prooferror" role="alert" hidden></p>
 <p class="hint">The video link must open for us and show the amount over $1K. Make sure sharing is set so anyone with the link can view it.</p>
 <label>Where is the video from?</label><select id="provider"><option>Stripe</option><option>Gumroad</option><option>Paddle</option><option>Lemon Squeezy</option><option>PayPal</option><option>App Store / Google Play</option><option>Shopify / WooCommerce</option><option>Other</option></select></div>
+<div class="proofbox"><h3>Featured image for your story *</h3>
+<p class="hint" style="font-size:14px">Every story shows an image. Upload a product screenshot, dashboard-free product visual, or brand image you own (JPG/PNG/WebP, landscape works best), or paste an image link. This one <strong>is published</strong> with your story — unlike your private proof video.</p>
+<label class="uploadbox" id="imgdrop" for="imgfile"><span class="upload-ico" aria-hidden="true">↑</span><strong id="imgprompt">Tap to upload featured image</strong><small>JPG, PNG or WebP · landscape 1200×630 ideal · we resize it for you</small></label>
+<input id="imgfile" class="sr-only-file" type="file" accept="image/jpeg,image/png,image/webp">
+<div class="proof-preview" id="imgpreview" hidden></div>
+<p class="orline">or paste a link</p>
+<label>Featured image link</label><input id="imgurl" type="url" inputmode="url" placeholder="https://yourproduct.com/og-image.png" aria-describedby="imgurlerror"><p class="field-error" id="imgurlerror" role="alert" hidden></p>
+<label>Image alt text</label><input id="imgalt" maxlength="140" placeholder="e.g. BooklierAI dashboard turning a manuscript into a paperback"></div>
 <div class="wnav"><span></span><button class="btn" data-next type="button">Continue</button></div></div>
 
 <div class="wstep" data-title="Timeline + numbers"><h2>2. Timeline and the numbers readers came for</h2>
@@ -821,6 +883,7 @@ function card(r){const x=r.submission_data||{};
  <p class="sub-meta">Product: ${safeUrl(r.product_url)?`<a href="${esc(r.product_url)}" target="_blank" rel="noopener noreferrer">${esc(r.product_url)}</a>`:esc(r.product_url)}
  ${x.email?` · Contact: <a href="mailto:${esc(x.email)}">${esc(x.email)}</a>`:''}
  ${x.tagline?`<br>${esc(x.tagline)}`:''}</p>
+ ${x.featured_image_data||x.featured_image_url?`<img class="story-img" src="${esc(x.featured_image_data||x.featured_image_url)}" alt="${esc(x.featured_image_alt||r.title)}" width="1200" height="630" loading="lazy">`:'<p class="admin-msg err">No featured image on this submission.</p>'}
  <div id="detail-${esc(r.id)}"></div>
  <div class="sub-actions"><button class="btn ghost" data-detail="${esc(r.id)}" type="button">Read full story + proof video</button>
  ${r.status!=='published'?`<button class="btn" data-act="accept" data-id="${esc(r.id)}" type="button">✓ Accept &amp; publish</button>`:''}
@@ -895,6 +958,12 @@ page("admin","Admin | How I Made 1K Online","Private owner-only admin panel for 
 open(os.path.join(ROOT,"admin.js"),"w").write(ADMIN_JS)
 
 open(os.path.join(ROOT,"style.css"),"w").write(CSS);open(os.path.join(ROOT,"app.js"),"w").write(JS)
+import shutil as _sh
+_fi=os.path.expanduser("~/workspace/howimade1k/featured-images")
+if os.path.isdir(_fi):
+    os.makedirs(os.path.join(ROOT,"featured"),exist_ok=True)
+    for _f in os.listdir(_fi):
+        if _f.endswith(".webp"): _sh.copy(os.path.join(_fi,_f),os.path.join(ROOT,"featured",_f))
 _vendor=os.path.expanduser("~/workspace/howimade1k/supabase-js.umd.js")
 if os.path.exists(_vendor):
     _data=open(_vendor,"rb").read(); _n=3; _sz=(len(_data)+_n-1)//_n
@@ -953,7 +1022,7 @@ def _text(path):
     h=_re.sub(r"<[^>]+>"," ",h); return _re.sub(r"\s+"," ",_html.unescape(h)).strip()
 full=llms+"\n## Full page text\n"+"\n".join(f"\n### {t} ({BASE}{u})\n{_text(u)}\n" for t,u,d in PAGE_INFO)
 open(os.path.join(ROOT,"llms-full.txt"),"w").write(full)
-feed='<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>How I Made 1K Online</title><link>'+BASE+'/</link><description>Builder-written case studies from products that made over $1,000 online, plus featured products with revenue verified on TrustMRR or founder-reported on Indie Hackers / Starter Story.</description><language>en</language>'+"".join(f"<item><title>{esc(c['product'])} made {esc(c['revenue_display'])} online (featured)</title><link>{BASE}/curated/{c['slug']}/</link><guid>{BASE}/curated/{c['slug']}/</guid><description>{esc(c['tagline'])} {esc(featured_label(c))}. Source: {esc(c['source_name'])}.</description></item>" for c in CURATED)+'</channel></rss>'
+feed='<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>How I Made 1K Online</title><link>'+BASE+'/</link><description>Builder-written case studies from products that made over $1,000 online, plus featured products with revenue verified on TrustMRR or founder-reported on Indie Hackers / Starter Story.</description><language>en</language>'+"".join(f"<item><title>{esc(story_title(c))} (featured)</title><link>{BASE}/curated/{c['slug']}/</link><guid>{BASE}/curated/{c['slug']}/</guid><description>{esc(c['tagline'])} {esc(featured_label(c))}. Source: {esc(c['source_name'])}.</description></item>" for c in CURATED)+'</channel></rss>'
 open(os.path.join(ROOT,"feed.xml"),"w").write(feed)
 open(os.path.join(ROOT,"manifest.webmanifest"),"w").write(json.dumps({"name":"How I Made 1K Online","short_name":"howimade1k","start_url":"/","display":"standalone","background_color":"#fbfaf7","theme_color":"#027a48","icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png"}]}))
 open(os.path.join(ROOT,"humans.txt"),"w").write("How I Made 1K Online\nBuilder-written case studies over $1,000 online.\nSite: "+BASE+"\n")

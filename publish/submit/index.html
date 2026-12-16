@@ -38,6 +38,14 @@
 <label>Link to your screen video</label><input id="proof" type="url" inputmode="url" placeholder="https://drive.google.com/… or Loom / YouTube unlisted link" aria-describedby="prooferror"><p class="field-error" id="prooferror" role="alert" hidden></p>
 <p class="hint">The video link must open for us and show the amount over $1K. Make sure sharing is set so anyone with the link can view it.</p>
 <label>Where is the video from?</label><select id="provider"><option>Stripe</option><option>Gumroad</option><option>Paddle</option><option>Lemon Squeezy</option><option>PayPal</option><option>App Store / Google Play</option><option>Shopify / WooCommerce</option><option>Other</option></select></div>
+<div class="proofbox"><h3>Featured image for your story *</h3>
+<p class="hint" style="font-size:14px">Every story shows an image. Upload a product screenshot, dashboard-free product visual, or brand image you own (JPG/PNG/WebP, landscape works best), or paste an image link. This one <strong>is published</strong> with your story — unlike your private proof video.</p>
+<label class="uploadbox" id="imgdrop" for="imgfile"><span class="upload-ico" aria-hidden="true">↑</span><strong id="imgprompt">Tap to upload featured image</strong><small>JPG, PNG or WebP · landscape 1200×630 ideal · we resize it for you</small></label>
+<input id="imgfile" class="sr-only-file" type="file" accept="image/jpeg,image/png,image/webp">
+<div class="proof-preview" id="imgpreview" hidden></div>
+<p class="orline">or paste a link</p>
+<label>Featured image link</label><input id="imgurl" type="url" inputmode="url" placeholder="https://yourproduct.com/og-image.png" aria-describedby="imgurlerror"><p class="field-error" id="imgurlerror" role="alert" hidden></p>
+<label>Image alt text</label><input id="imgalt" maxlength="140" placeholder="e.g. BooklierAI dashboard turning a manuscript into a paperback"></div>
 <div class="wnav"><span></span><button class="btn" data-next type="button">Continue</button></div></div>
 
 <div class="wstep" data-title="Timeline + numbers"><h2>2. Timeline and the numbers readers came for</h2>
