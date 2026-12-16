@@ -93,6 +93,10 @@ footer{border-top:1px solid var(--line);padding:44px 0;color:var(--muted);font-s
 .proof-file span{flex:1}.proof-remove{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;min-height:40px}
 .orline{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;margin:20px 0 2px}
 .orline:before,.orline:after{content:"";flex:1;height:1px;background:var(--line)}
+.curated-badge{display:inline-block;background:#175cd3;color:#fff;font-size:11px;font-weight:900;letter-spacing:.08em;padding:4px 10px;border-radius:999px}
+.curated-banner{background:#eff8ff;border:2px solid #b2ddff;border-radius:16px;padding:16px 18px;margin:22px 0;font-weight:600}
+.curated-banner strong{color:#175cd3}
+.source-box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:18px 0}
 .demo-badge{display:inline-block;background:#b54708;color:#fff;font-size:11px;font-weight:900;letter-spacing:.1em;padding:4px 10px;border-radius:999px}
 .story-card{display:block;color:var(--ink)!important;text-decoration:none!important;transition:transform .18s,box-shadow .18s}
 .story-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(16,24,40,.10)}
@@ -458,6 +462,27 @@ def demo_card(d,filterable=False):
 DEMO_CARDS="".join(demo_card(d) for d in DEMOS)
 DEMO_CARDS_FILTER="".join(demo_card(d,True) for d in DEMOS)
 
+# ===== CURATED profiles: real products, revenue as stated by public source, founder has NOT submitted yet =====
+import html as _h
+def esc(x): return _h.escape(str(x or ""),quote=True)
+_cur_path=os.path.expanduser("~/workspace/howimade1k/curated.json")
+CURATED=json.load(open(_cur_path)) if os.path.exists(_cur_path) else []
+CATSLUG={n:s for s,n,d in CATS}
+def bucket_of(v):
+    try: v=float(v)
+    except: return "1k-5k"
+    return "10k-plus" if v>=10000 else "5k-10k" if v>=5000 else "1k-5k"
+def curated_card(c,filterable=False):
+    attrs=f' data-card data-cat="{CATSLUG.get(c["category"],"")}" data-rev="{bucket_of(c.get("revenue_value"))}"' if filterable else ''
+    return (f'<a class="card story-card"{attrs} href="/curated/{c["slug"]}/">'
+      f'<span class="curated-badge">CURATED</span> <span class="tag">{esc(c["category"])}</span>'
+      f'<p class="story-rev">{esc(c["revenue_display"])}</p><h3>{esc(c["product"])}</h3>'
+      f'<p>{esc(c["tagline"])}</p><p class="story-meta">Revenue as stated by {esc(c["source_name"])} · Not yet submitted by the founder</p>'
+      f'<p><strong>View curated profile →</strong></p></a>')
+CURATED_CARDS="".join(curated_card(c) for c in CURATED)
+CURATED_CARDS_FILTER="".join(curated_card(c,True) for c in CURATED)
+
+
 urls=[]
 # HOME
 catcards="".join(f'<a class="card" data-card data-cat="{s}" href="/categories/{s}/"><span class="tag">{n}</span><h3 style="margin-top:12px">{n} case studies</h3><p>{d}. Every story crossed $1K online first.</p></a>' for s,n,d in CATS)
@@ -478,6 +503,8 @@ body=f"""
 <div class="step"><b>2</b><h3>Write it</h3><p>Use the 6-step wizard. Timeline, exact channels, numbers, mistakes, lessons.</p></div>
 <div class="step"><b>3</b><h3>Show the result</h3><p>Upload a short screen-record video showing over $1K. That is it — no technical checks. It stays private.</p></div>
 <div class="step"><b>4</b><h3>Get published</h3><p>Your story goes live free to read, with a backlink to your product.</p></div></div></div></section>
+<section><div class="wrap"><h2>Real published case studies</h2><p class="lead">Builder-written, short screen video checked before publishing.</p><div class="grid" id="realstories" style="margin-top:26px"></div><div class="empty" id="realempty" style="margin-top:20px"><h3>Founding real stories are being collected now.</h3><p>Yours could be the first builder-written, screen-video-checked story here.</p><a class="btn" href="/submit/">Publish yours</a></div></div></section>
+<section><div class="wrap"><span class="curated-badge">CURATED</span><h2 style="margin-top:12px">Real products over $1K, curated from public sources.</h2><p class="lead">These founders have <strong>not submitted yet</strong>. Revenue is shown exactly as the public source states it, with the source linked on each profile. Founders can claim their profile by submitting their own case study and short screen video.</p><div class="grid" style="margin-top:26px">{CURATED_CARDS}</div></div></section>
 <section><div class="wrap"><span class="demo-badge">DEMO</span><h2 style="margin-top:12px">Demo stories — see how it looks.</h2><p class="lead">These 6 stories are <strong>examples only, clearly labelled DEMO</strong> — not real builders and not real revenue. They show the exact format your real story will get.</p><div class="grid" style="margin-top:26px">{DEMO_CARDS}</div></div></section>
 <section><div class="wrap prose"><h2>What is How I Made 1K Online?</h2><p class="lead">How I Made 1K Online is a free case-study database where builders publish how their product made over $1,000 online. Every real story is builder-written, shows revenue, cost to start, time to first $1K, exact channels and mistakes, and is checked with one short screen video of the result before publishing. Screenshots are not accepted and there are no technical ownership checks.</p>
 <h2>How do I publish my case study?</h2><p>Cross $1,000 online, complete the <a href="/submit/">6-step wizard</a>, and upload a short screen-record video showing the result. Your story publishes free to read with a dofollow backlink to your product. See <a href="/guidelines/">eligibility</a> and the <a href="/template/">case study template</a>.</p></div></section>
@@ -487,17 +514,26 @@ urls.append(page("","How I Made $1K Online — Real Builder Case Studies Over $1
 # CASE STUDIES
 body=f"""<div class="wrap hero"><span class="kicker">Case study database</span><h1>Every story here crossed $1K.</h1><p class="lead">Search and filter by category and revenue. No story is published without a short screen video of the result, Demo stories are labelled DEMO; the real list grows only with real builders.</p>
 <div class="filters"><input id="q" type="search" placeholder="Search product, tool, channel…"><select id="fcat"><option value="">All categories</option>{''.join(f'<option value="{s}">{n}</option>' for s,n,d in CATS)}</select><select id="frev"><option value="">Any revenue</option><option value="1k-5k">$1K–$5K</option><option value="5k-10k">$5K–$10K</option><option value="10k-plus">$10K+</option></select></div>
-<p><span class="demo-badge">DEMO</span> <strong>The 6 stories below are demos</strong> — examples of the format, not real builders or real revenue. Real stories replace them as builders publish.</p>
+<h2 style="margin-top:30px">Real published case studies</h2><p>Builder-written, short screen video checked.</p>
+<div class="grid" id="realstories"></div><div class="empty" id="realempty" style="margin-top:16px"><h3>No real published stories yet — founding spots open.</h3><p><a class="btn" href="/submit/">Submit the first real case study</a></p></div>
+<h2 style="margin-top:44px"><span class="curated-badge">CURATED</span> Real products over $1K from public sources</h2>
+<p>Not yet submitted by their founders. Revenue exactly as the linked public source states it. Founders: claim your profile with your own case study + short screen video.</p>
+<div class="grid">{CURATED_CARDS_FILTER}</div>
+<h2 style="margin-top:44px"><span class="demo-badge">DEMO</span> Demo stories</h2>
+<p><strong>The 6 stories below are demos</strong> — examples of the format, not real builders or real revenue.</p>
 <div class="grid">{DEMO_CARDS_FILTER}</div><div class="empty" id="nores" style="display:none;margin-top:16px"><h3>No demo match</h3><p>Try another search or filter.</p></div>
-<div class="empty" style="margin-top:28px"><h2>No real published case studies yet.</h2><p class="lead" style="margin:0 auto 22px">That is on purpose. Demos are labelled, real revenue is never faked. If your product made over $1K online, publish the first real story and take the founding spot.</p><a class="btn" href="/submit/">Submit the first real case study</a></div></div>"""
+<div class="empty" style="margin-top:28px"><h2>Crossed $1K? Publish the real story.</h2><p class="lead" style="margin:0 auto 22px">That is on purpose. Demos are labelled, real revenue is never faked. If your product made over $1K online, publish the first real story and take the founding spot.</p><a class="btn" href="/submit/">Submit the first real case study</a></div></div>"""
 urls.append(page("case-studies","Case Studies Over $1K | How I Made 1K Online","Browse builder-written case studies from products that made over $1,000 online, filtered by category and revenue.",body))
 # CATEGORIES index + each
 urls.append(page("categories","Categories | How I Made 1K Online","Browse $1K+ case studies by category: micro SaaS, AI tools, digital products, apps, content sites and more.",f'<div class="wrap hero"><h1>Categories</h1><p class="lead">Pick what you want to build. Read only from builders who already got paid.</p><div class="grid" style="margin-top:30px">{catcards}</div></div>'))
 for s,n,d in CATS:
     _demo=[x for x in DEMOS if x["cat"]==s]
+    _cur=[c for c in CURATED if c["category"]==n]
+    cur_html=(f'<h2 style="margin-top:36px"><span class="curated-badge">CURATED</span> {n} products over $1K from public sources</h2><p>Not yet submitted by their founders; revenue as stated by the linked source.</p><div class="grid">'+ "".join(curated_card(c) for c in _cur) +'</div>') if _cur else ''
+    real_html=f'<h2 style="margin-top:36px">Real published {n} case studies</h2><div class="grid" id="realstories" data-category="{n}"></div><div class="empty" id="realempty" style="margin-top:16px"><h3>First real {n} story wanted.</h3><p><a class="btn" href="/submit/">Submit yours</a></p></div>'
     demo_html=(f'<p style="margin-top:26px"><span class="demo-badge">DEMO</span> <strong>Example {n} story</strong> — not a real builder.</p><div class="grid">'+ "".join(demo_card(x) for x in _demo) +'</div>') if _demo else ''
     body=f"""<div class="wrap hero"><span class="kicker">{n}</span><h1>{n} that made over $1K online</h1><p class="lead">{d}. Case studies in this category are written by the builder, with a short screen video of the result checked before publishing: revenue, cost to start, time to first $1K, tools and channels.</p>
-    {demo_html}
+    {real_html}{cur_html}{demo_html}
     <div class="empty" style="margin-top:28px"><h2>First real {n} story wanted.</h2><p>Built a {n.lower()} product that crossed $1,000 online? Publish your case study, get visibility and a backlink.</p><a class="btn" href="/submit/">Submit your case study</a></div>
     <p style="margin-top:22px"><strong>Other categories:</strong> {' · '.join(f'<a href="/categories/{x}/">{y}</a>' for x,y,z in CATS if x!=s)}</p>
     <section><h2>What every {n} case study must show</h2><div class="grid"><div class="card"><h3>Short screen video</h3><p>Over $1,000 earned online, shown in one short screen-record video, checked privately. Screenshots are not accepted.</p></div><div class="card"><h3>Cost and timeline</h3><p>What it cost to start and how long the first $1K actually took.</p></div><div class="card"><h3>Tools and channels</h3><p>The exact stack and where the first customers came from.</p></div></div></section></div>"""
@@ -523,6 +559,23 @@ for d in DEMOS:
 {banner}
 <p><a class="btn" href="/submit/">Publish your real case study</a> <a class="btn ghost" href="/case-studies/">All stories</a></p></div>"""
     urls.append(page(f"case-studies/{d['slug']}",f"[DEMO] How I made {d['rev']} with {d['product']} | How I Made 1K Online",f"Demo example story (not real): how a {d['catname'].lower()} product could make {d['rev']} online. Real stories need a short screen video of the result.",body,noindex=True))
+
+# CURATED detail pages (indexable: substantial, sourced, clearly labelled not founder-submitted)
+for c in CURATED:
+    claim=f"/submit/?claim={esc(c['product'])}&url={esc(c['product_url'])}"
+    founder=f"<div><span>FOUNDER</span><strong>{esc(c['founder'])}</strong></div>" if c.get("founder") else ""
+    body=f"""<div class="wrap hero prose" style="max-width:860px"><span class="curated-badge">CURATED</span> <span class="tag">{esc(c['category'])}</span>
+<h1>{esc(c['product'])} made {esc(c['revenue_display'])} online</h1><p class="lead">{esc(c['tagline'])}</p>
+<div class="curated-banner"><strong>Curated from public sources — not yet submitted by the founder.</strong> This profile was compiled by How I Made 1K Online from the public source linked below. It is not a builder-written case study and we have not checked a screen video for it yet. Revenue is shown exactly as the source states it.</div>
+<div class="receipt"><div><span>PRODUCT</span><strong>{esc(c['product'])}</strong></div>{founder}<div><span>CATEGORY</span><strong>{esc(c['category'])}</strong></div><div><span>REVENUE (AS STATED BY SOURCE)</span><strong>{esc(c['revenue_display'])}</strong></div><div><span>SOURCE</span><strong>{esc(c['source_name'])}{(' · '+esc(c['source_date'])) if c.get('source_date') else ''}</strong></div><p><span class="stamp">CURATED · OVER $1K</span></p></div>
+<h2 style="margin-top:40px">What {esc(c['product'])} does</h2><p>{esc(c['tagline'])}</p><p>{esc(c.get('about',''))}</p>
+<h2>Revenue source</h2><div class="source-box"><p><strong>{esc(c['revenue_display'])}</strong> — as stated by {esc(c['source_name'])}.</p><p><a href="{esc(c['source_url'])}" rel="noopener" target="_blank">Verify it at the source ↗</a> · <a href="{esc(c['product_url'])}" rel="noopener" target="_blank">Visit {esc(c['product'])} ↗</a></p><p class="hint">Figures change over time. We show the figure the source stated when curated and link the source so you can check the current number yourself.</p></div>
+<h2>Are you the founder of {esc(c['product'])}?</h2><p>Claim this profile: publish your own builder-written case study — timeline, exact channels, numbers, mistakes — and upload a short screen-record video of your result. We check it privately, replace this curated profile with your real story, and link back to your product.</p>
+<p><a class="btn" href="{claim}">Claim {esc(c['product'])} — submit your case study</a> <a class="btn ghost" href="/case-studies/">All stories</a></p>
+<h2>How curated profiles work</h2><p>Curated profiles exist so readers can discover real products that crossed $1K while founding builder-written stories are collected. They are always labelled CURATED, always link their public revenue source, and never claim the founder submitted or that we checked proof. Only builder-submitted stories carry the screen-video-checked mark. See <a href="/guidelines/">eligibility</a> and <a href="/faq/">FAQ</a>.</p></div>"""
+    urls.append(page(f"curated/{c['slug']}",f"{c['product']} made {c.get('revenue_short',c['revenue_display'])} online (curated)",f"{c['product']}: {c['tagline']} Revenue {c['revenue_display']} as stated by {c['source_name']}. Curated profile, not yet founder-submitted; founder can claim it.",body,{"@type":"Article","headline":f"{c['product']} made {c['revenue_display']} online","about":{"@type":"Product","name":c['product'],"url":c['product_url']},"citation":c['source_url'],"author":{"@id":BASE+"/#org"}}))
+# Dynamic real story page (client-rendered from public view)
+urls.append(page("case-studies/story","Case study | How I Made 1K Online","Builder-written case study from a product that made over $1,000 online, short screen video checked before publishing.",'<div class="wrap hero prose" style="max-width:860px" id="storydetail"><h1>Loading case study…</h1></div>',noindex=True))
 
 # SUBMIT WIZARD — 6 steps, short screen video only (no technical ownership proof, per Rubel 2026-12-14)
 opts="".join(f'<option value="{n}">{n}</option>' for s,n,d in CATS)
@@ -580,8 +633,8 @@ body=f"""<div class="wrap hero"><span class="kicker">Builder submission wizard</
 <div class="wstep" data-title="Playbook + lessons"><h2>5. What worked, what failed, the numbers</h2>
 <label>What worked — exact tactics with numbers * <span class="count" data-count="worked"></span></label><textarea id="worked" rows="5" required minlength="200" placeholder="Channel, action, date, result. e.g. 20 SEO pages in May brought 3,100 visits and 41 sales."></textarea>
 <label>What failed / biggest mistakes * <span class="count" data-count="failed"></span></label><textarea id="failed" rows="4" required minlength="120" placeholder="Money or time wasted, channel that flopped, pricing mistake. Honesty gets published."></textarea>
-<label>Numbers breakdown *</label><textarea id="numbers" rows="4" required minlength="80" placeholder="Price x customers, conversion rate, churn/refunds, profit after costs."></textarea>
-<label>Lessons + advice if starting today *</label><textarea id="advice" rows="4" required minlength="120" placeholder="The 3 things you would do first, in order."></textarea>
+<label>Numbers breakdown * <span class="count" data-count="numbers"></span></label><textarea id="numbers" rows="4" required minlength="80" placeholder="Price x customers, conversion rate, churn/refunds, profit after costs."></textarea>
+<label>Lessons + advice if starting today * <span class="count" data-count="advice"></span></label><textarea id="advice" rows="4" required minlength="120" placeholder="The 3 things you would do first, in order."></textarea>
 <div class="wnav"><button class="btn ghost" data-back type="button">Back</button><button class="btn" data-next type="button">Review</button></div></div>
 
 <div class="wstep" data-title="Review + send"><h2 id="storytitle">How I made $1K with your product</h2><p><span class="tag">Auto title: How I made $4K / $10K with [Product]</span></p>
@@ -599,6 +652,7 @@ body="""<div class="wrap hero prose"><span class="kicker">Guidelines</span><h1>E
 <h2>Who can publish</h2><ul><li>Your product earned <strong>over $1,000 online</strong> — total, monthly, or recurring.</li><li>You are the builder or a co-founder who can tell the real story.</li><li>The money came from customers online, not salary, grants, or selling the business.</li></ul>
 <h2>The only proof: a short screen video</h2><p>Upload <strong>one short screen-record video</strong> (30-60 seconds is perfect) showing your result. <strong>Screenshots are not accepted.</strong> For example, record your Stripe, Gumroad, Paddle, Lemon Squeezy, PayPal, app store or store dashboard with revenue over $1K. You can upload the file in the wizard or paste a link to it (Drive, Loom, YouTube unlisted).</p><p><strong>No ownership proof. Nothing technical.</strong> We do not ask for DNS records, meta tags, domain email codes or analytics access. Just show the result.</p><ul><li>It should show the amount over $1,000 and, if visible, the product/account name and date range.</li><li>Hide customer names, emails and bank details before sending.</li><li>If you paste a link, make sure anyone with the link can open it.</li></ul><p>Your screen video is checked privately and never published.</p>
 <h2>What gets rejected</h2><ul><li>Revenue claims with no screen video, a screenshot instead of a video, or a link that does not open or does not show over $1K.</li><li>Copied or invented stories submitted as real. (Our 6 DEMO stories are labelled examples, never presented as real.)</li><li>Products that have not crossed $1K yet. Come back when you do — we will celebrate with you.</li></ul>
+<h2>Curated profiles</h2><p>Some profiles are labelled <strong>CURATED</strong>: real products over $1K compiled from public revenue sources, with the source linked. Their founders have not submitted yet and no screen video has been checked for them. Only builder-submitted stories carry the screen-video-checked mark. Founders can claim a curated profile via the wizard.</p>
 <h2>What you get</h2><p>A published case study, free for anyone to read, with a dofollow backlink to your product and visibility to builders looking for their next idea.</p>
 <p><a class="btn" href="/submit/">Start the wizard</a></p></div>"""
 urls.append(page("guidelines","Eligibility Over $1K | How I Made 1K Online","Only products that made over $1,000 online can publish. Show a short screen video of the result — no technical ownership checks.",body))
@@ -616,12 +670,35 @@ body="""<div class="wrap hero prose"><span class="kicker">Template</span><h1>The
 <p style="margin-top:24px"><a class="btn" href="/submit/">Write yours in the wizard</a></p></div>"""
 urls.append(page("template","Case Study Template | How I Made 1K Online","The exact case study structure: receipt, idea, first customer, tools, channels, numbers and advice.",body))
 # FAQ
-faqs=[("Who can publish a case study?","Any builder whose product made over $1,000 online and can show a short screen video of the result. Total, monthly or recurring revenue all count."),("Is it free?","Yes. Reading is free and submitting is free. Builders get visibility and a backlink."),("What proof do I need?","Just a short screen-record video (30-60 seconds) showing revenue over $1K. Screenshots are not accepted. Upload the video in the wizard or paste a link to it. No ownership proof and nothing technical — no DNS, meta tags, email codes or analytics access. It is checked privately and never published."),("What if I made under $1K?","Keep building. The $1K bar is what makes every story here trustworthy. Submit once you cross it."),("Do I write it myself?","Yes. Builder-written is the point. The wizard guides you section by section."),("What backlink do I get?","A dofollow link from your published case study to your product URL.")]
+faqs=[("Who can publish a case study?","Any builder whose product made over $1,000 online and can show a short screen video of the result. Total, monthly or recurring revenue all count."),("Is it free?","Yes. Reading is free and submitting is free. Builders get visibility and a backlink."),("What proof do I need?","Just a short screen-record video (30-60 seconds) showing revenue over $1K. Screenshots are not accepted. Upload the video in the wizard or paste a link to it. No ownership proof and nothing technical — no DNS, meta tags, email codes or analytics access. It is checked privately and never published."),("What if I made under $1K?","Keep building. The $1K bar is what makes every story here trustworthy. Submit once you cross it."),("Do I write it myself?","Yes. Builder-written is the point. The wizard guides you section by section."),("What is a curated profile?","A real product over $1K compiled from a public revenue source, always labelled CURATED with the source linked. The founder has not submitted yet and we have not checked a screen video for it. Founders can claim it by submitting their own case study and short screen video."),("How do I claim my curated profile?","Tap Claim on your profile, sign in with Google, complete the wizard and upload a short screen-record video of your result. Once checked, your builder-written story replaces the curated profile with a backlink to your product."),("What backlink do I get?","A dofollow link from your published case study to your product URL.")]
 body='<div class="wrap hero prose faq"><h1>Frequently asked questions</h1>'+"".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q,a in faqs)+'</div>'
 urls.append(page("faq","FAQ | How I Made 1K Online","Who can publish, the short-screen-video rule, cost, backlinks and how the $1K case study site works.",body,{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in faqs]}))
-for slug,title,text in [("about","About","How I Made 1K Online collects builder-written case studies from products that made over $1,000 online. A short screen video of the result is checked privately, stories are free to read, and every builder gets visibility plus a backlink. Real stories start empty rather than inventing revenue; 6 labelled DEMO stories show the format."),("privacy","Privacy","We collect only what you send in a submission packet. Your screen video is checked privately and never published. We do not sell personal data."),("terms","Terms","By submitting you confirm your revenue claim is true, your screen video shows the real result, and you have the right to share the story. We may edit for clarity and reject claims without a short screen video showing over $1K. Published stories remain free to read.")]:
-    urls.append(page(slug,f"{title} | How I Made 1K Online",{"about":"Builder-written case studies from products over $1,000 online, checked by short screen video, free to read, backlink per builder.","privacy":"How we handle submissions: your screen video is checked privately, never published, and personal data is never sold.","terms":"Submission terms: confirm your revenue is true and shown in a short screen video; stories publish free to read."}[slug],f'<div class="wrap hero prose"><h1>{title}</h1><p class="lead">{text}</p></div>'))
-urls.append(page("404","Not found | How I Made 1K Online","Page not found. Browse case studies over $1K or publish yours.",'<div class="wrap hero"><h1>That page has not made $1K yet.</h1><p class="lead">It does not exist. Browse case studies or publish yours.</p><p><a class="btn" href="/case-studies/">Browse</a></p></div>',noindex=True))
+TRUST={
+"about":("About","Builder-written case studies from products over $1,000 online, checked by short screen video, free to read, backlink per builder.",
+"""<p class="lead">How I Made 1K Online collects builder-written case studies from products that made over $1,000 online.</p>
+<h2>Why $1K?</h2><p>The first $1,000 is the hardest proof that strangers will pay. Below it, advice is theory. Above it, every tactic in the story has a receipt behind it. That bar keeps this database small, honest and useful.</p>
+<h2>Three kinds of stories, always labelled</h2><ul><li><strong>Real published case studies</strong> — written by the builder, short screen video of the result checked privately before publishing.</li><li><strong>Curated profiles</strong> — real products over $1K compiled from public revenue sources, source linked, founder has not submitted yet.</li><li><strong>Demo stories</strong> — labelled examples showing the format. Not real builders, not real revenue, excluded from search indexing.</li></ul>
+<h2>What we never do</h2><p>We never invent revenue, users or stories. We never present a curated or demo profile as founder-submitted. Screenshots are not accepted as proof, and there are no technical ownership checks — just a short screen video showing the result.</p>
+<p><a class="btn" href="/submit/">Publish your case study</a> <a class="btn ghost" href="/case-studies/">Browse stories</a></p>"""),
+"privacy":("Privacy","How we handle submissions: your screen video is checked privately, never published, and personal data is never sold.",
+"""<p class="lead">We collect only what you send in a submission.</p>
+<h2>Your proof video</h2><p>Your short screen video is checked privately to verify revenue over $1K. It is never published, never shared, and only the site owner can view it in the admin panel. Hide customer names, emails and bank details before recording.</p>
+<h2>Account and contact</h2><p>Submitting uses Google sign-in. We store your submission, product details and contact email so we can review and publish your story. Your contact email is never published.</p>
+<h2>Drafts</h2><p>Wizard drafts autosave in your own browser (local storage / IndexedDB for the proof video) until you submit. Clearing browser data deletes them.</p>
+<h2>Curated profiles</h2><p>Curated profiles use only public information with the source linked. Founders can claim, correct or request removal of a curated profile by submitting their case study or contacting us via the product site.</p>
+<h2>Analytics</h2><p>We may use privacy-respecting analytics to count page views. We do not sell personal data.</p>"""),
+"terms":("Terms","Submission terms: confirm your revenue is true and shown in a short screen video; stories publish free to read.",
+"""<p class="lead">By submitting, you confirm your revenue claim is true and your screen video shows the real result.</p>
+<h2>Submissions</h2><ul><li>Revenue must be over $1,000 online, from customers, shown in a short screen-record video. Screenshots are not accepted.</li><li>You must be the builder or co-founder, with the right to share the story.</li><li>We may edit for clarity, reject claims we cannot verify, and unpublish stories later found to be false.</li></ul>
+<h2>Published stories</h2><p>Stories publish free for anyone to read, with a dofollow backlink to your product. You keep ownership of your story; you grant us the right to publish and promote it on this site.</p>
+<h2>Curated profiles</h2><p>Curated profiles summarise public sources with links and are labelled as not founder-submitted. Founders may claim, correct or request removal.</p>
+<h2>Demo stories</h2><p>Demo stories are fictional examples, labelled DEMO, and make no claim about any real product.</p>"""),
+}
+for slug,(title,desc,html) in TRUST.items():
+    urls.append(page(slug,f"{title} | How I Made 1K Online",desc,f'<div class="wrap hero prose"><h1>{title}</h1>{html}</div>'))
+_404url=page("404","Not found | How I Made 1K Online","Page not found. Browse case studies over $1K or publish yours.",'<div class="wrap hero"><h1>That page has not made $1K yet.</h1><p class="lead">It does not exist. Browse case studies or publish yours.</p><p><a class="btn" href="/case-studies/">Browse</a></p></div>',noindex=True)
+open(os.path.join(ROOT,"404.html"),"w").write(open(os.path.join(ROOT,"404","index.html")).read())
+urls.append(_404url)
 
 # ===== ADMIN PANEL (noindex, not in sitemap/nav, RLS/RPC-gated to Rubel only) =====
 ADMIN_JS=r"""
@@ -733,6 +810,52 @@ document.addEventListener('DOMContentLoaded',()=>{
  document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;render()});
  $('search').addEventListener('input',e=>{query=e.target.value;render()});
  boot().catch(e=>msg('Admin failed to load: '+(e.message||e),'err'));
+ // Real published stories from Supabase public view (safe columns only)
+ const realBox=document.getElementById('realstories');
+ if(realBox){
+  const catFilter=realBox.dataset.category||'';
+  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const bucket=v=>v>=10000?'10k-plus':v>=5000?'5k-10k':'1k-5k';
+  const catSlug={'Micro SaaS':'micro-saas','AI Tools':'ai-tools','Digital Products':'digital-products','Apps & Extensions':'apps','Content Sites':'content-sites','E-commerce':'ecommerce','Productized Services':'services','No-Code':'no-code','Solo Builders':'solo-builders','Side Projects':'side-projects'};
+  fetch((window.HOWIMADE1K||{}).supabaseUrl+'/rest/v1/published_case_studies?select=title,slug,product,category,revenue_usd,revenue_type,time_to_1k,cost_to_start&order=published_at.desc',
+   {headers:{apikey:(window.HOWIMADE1K||{}).supabaseAnonKey,Authorization:'Bearer '+(window.HOWIMADE1K||{}).supabaseAnonKey}})
+  .then(r=>r.ok?r.json():[]).then(rows=>{
+   rows=(rows||[]).filter(r=>!catFilter||r.category===catFilter);
+   const empty=document.getElementById('realempty');
+   if(!rows.length){realBox.innerHTML='';return}
+   if(empty)empty.style.display='none';
+   realBox.innerHTML=rows.map(r=>`<a class="card story-card" data-card data-cat="${esc(catSlug[r.category]||'')}" data-rev="${bucket(r.revenue_usd)}" href="/case-studies/story/?slug=${encodeURIComponent(r.slug)}"><span class="tag">✓ Screen video checked</span> <span class="tag">${esc(r.category)}</span><p class="story-rev">$${Number(r.revenue_usd).toLocaleString()}</p><h3>${esc(r.title)}</h3><p class="story-meta">${esc(r.revenue_type||'')} · ${esc(r.time_to_1k||'')} to first $1K · Cost to start ${esc(r.cost_to_start||'')}</p><p><strong>Read case study →</strong></p></a>`).join('');
+   filt();
+  }).catch(()=>{});
+ }
+ // Dynamic real story detail
+ const storyBox=document.getElementById('storydetail');
+ if(storyBox){
+  const slug=new URLSearchParams(location.search).get('slug')||'';
+  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  fetch((window.HOWIMADE1K||{}).supabaseUrl+'/rest/v1/published_case_studies?slug=eq.'+encodeURIComponent(slug)+'&select=*',
+   {headers:{apikey:(window.HOWIMADE1K||{}).supabaseAnonKey,Authorization:'Bearer '+(window.HOWIMADE1K||{}).supabaseAnonKey}})
+  .then(r=>r.ok?r.json():[]).then(rows=>{
+   const r=(rows||[])[0];
+   if(!r){storyBox.innerHTML='<h1>Story not found.</h1><p class="lead">It may not be published yet.</p><p><a class="btn" href="/case-studies/">Browse case studies</a></p>';return}
+   document.title=r.title+' | How I Made 1K Online';
+   const sec=(t,v)=>v?`<h2 style="margin-top:36px">${t}</h2><p>${esc(v).replace(/\n/g,'<br>')}</p>`:'';
+   storyBox.innerHTML=`<span class="tag">✓ Short screen video checked</span> <span class="tag">${esc(r.category)}</span>
+   <h1>${esc(r.title)}</h1>
+   <div class="story-receipt"><div class="stat"><strong>$${Number(r.revenue_usd).toLocaleString()}</strong><span>${esc(r.revenue_type||'revenue')}</span></div><div class="stat"><strong>${esc(r.time_to_1k||'—')}</strong><span>time to first $1K</span></div><div class="stat"><strong>${esc(r.cost_to_start||'—')}</strong><span>cost to start</span></div><div class="stat"><strong>${esc(r.product)}</strong><span>product</span></div></div>
+   ${sec('The idea',r.idea)}${sec('First customer',r.first_customer)}
+   <h2 style="margin-top:36px">Channels that worked</h2><p>${esc((r.channels||[]).join(', '))}</p>
+   <h2 style="margin-top:36px">Tools / stack</h2><p>${esc((r.tools||[]).join(', '))}</p>
+   ${sec('What worked',r.what_worked)}${sec('What failed',r.what_failed)}${sec('Numbers breakdown',r.numbers)}${sec('Lessons + advice',r.advice)}
+   <p style="margin-top:36px"><a class="btn" href="${esc(r.product_url)}" rel="noopener">Visit ${esc(r.product)} →</a> <a class="btn ghost" href="/submit/">Publish your case study</a></p>`;
+  }).catch(()=>{storyBox.innerHTML='<h1>Could not load this story.</h1><p><a class="btn" href="/case-studies/">Browse case studies</a></p>'});
+ }
+ // Claim prefill from curated profile
+ const claim=new URLSearchParams(location.search).get('claim');
+ if(claim){const pr=document.getElementById('product');if(pr&&!pr.value)pr.value=claim;
+  const u=new URLSearchParams(location.search).get('url');const ue=document.getElementById('url');if(u&&ue&&!ue.value)ue.value=u;
+  const st=document.getElementById('authstatus');if(st)st.textContent='Claiming '+claim+': sign in with Google, complete the wizard, and upload your short screen video. We will replace the curated profile with your builder-written case study.';}
+
 });
 """
 admin_body="""<div class="admin-shell">
@@ -800,7 +923,7 @@ today=datetime.date.today().isoformat()
 AI_BOTS=["Googlebot","Bingbot","DuckDuckBot","Applebot","OAI-SearchBot","ChatGPT-User","GPTBot","Claude-SearchBot","Claude-User","ClaudeBot","PerplexityBot","Perplexity-User","Google-Extended","Applebot-Extended","meta-externalagent","CCBot","Amazonbot","Bytespider","cohere-ai","YouBot"]
 robots="User-agent: *\nAllow: /\nDisallow: /admin/\n\n"+"\n".join(f"User-agent: {b}\nAllow: /\n" for b in AI_BOTS)+f"\nSitemap: {BASE}/sitemap.xml\n"
 open(os.path.join(ROOT,"robots.txt"),"w").write(robots)
-indexable=[u for u in urls if "/404" not in u and "/case-studies/demo-" not in u]
+indexable=[u for u in urls if "/404" not in u and "/case-studies/demo-" not in u and "/case-studies/story" not in u]
 sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"<url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in indexable)+"</urlset>"
 open(os.path.join(ROOT,"sitemap.xml"),"w").write(sm)
 PAGE_INFO=[("Home","/","What the site is, how publishing works, categories and labelled demo stories."),
@@ -814,7 +937,7 @@ PAGE_INFO+=[("Submit a case study","/submit/","6-step wizard. Only proof: a shor
 ("About","/about/","Why the site exists and the no-fake-revenue rule."),
 ("Privacy","/privacy/","Screen videos checked privately, never published; personal data never sold."),
 ("Terms","/terms/","Submission terms and truthfulness confirmation.")]
-llms="# How I Made 1K Online\n\n> Builder-written case studies from products that made over $1,000 online. Free to read, free to submit. The only proof is a short screen-record video of the result, checked privately before publishing; screenshots are not accepted and there are no technical ownership checks. Every published builder gets visibility and a dofollow backlink.\n\n## Key facts\n- Minimum to publish: over $1,000 earned online (total, monthly or recurring).\n- Titles follow: How I made $4K / $10K with [Product].\n- 6 stories labelled DEMO are examples only, not real builders or revenue; they are noindex and excluded from the sitemap.\n- Real stories are never invented; the real list starts empty.\n\n## Pages\n"+"\n".join(f"- [{t}]({BASE}{u}): {d}" for t,u,d in PAGE_INFO)+"\n\n## Optional\n- [llms-full.txt]("+BASE+"/llms-full.txt): Full text of key pages in one file.\n- [Sitemap]("+BASE+"/sitemap.xml): All indexable URLs.\n"
+llms="# How I Made 1K Online\n\n> Builder-written case studies from products that made over $1,000 online. Free to read, free to submit. The only proof is a short screen-record video of the result, checked privately before publishing; screenshots are not accepted and there are no technical ownership checks. Every published builder gets visibility and a dofollow backlink.\n\n## Key facts\n- Minimum to publish: over $1,000 earned online (total, monthly or recurring).\n- Titles follow: How I made $4K / $10K with [Product].\n- 6 stories labelled DEMO are examples only, not real builders or revenue; they are noindex and excluded from the sitemap.\n- Real stories are never invented. Curated profiles (labelled CURATED) are real products over $1K compiled from public revenue sources with source links; founders have not submitted yet and no screen video is checked for them.\n- Curated products: "+(", ".join(c["product"]+" ("+c["revenue_display"]+", source: "+c["source_name"]+")" for c in CURATED) or "none yet")+"\n\n## Pages\n"+"\n".join(f"- [{t}]({BASE}{u}): {d}" for t,u,d in PAGE_INFO)+"\n\n## Optional\n- [llms-full.txt]("+BASE+"/llms-full.txt): Full text of key pages in one file.\n- [Sitemap]("+BASE+"/sitemap.xml): All indexable URLs.\n"
 open(os.path.join(ROOT,"llms.txt"),"w").write(llms)
 # llms-full: full visible text of indexable pages
 import re as _re, html as _html
@@ -824,7 +947,7 @@ def _text(path):
     h=_re.sub(r"<[^>]+>"," ",h); return _re.sub(r"\s+"," ",_html.unescape(h)).strip()
 full=llms+"\n## Full page text\n"+"\n".join(f"\n### {t} ({BASE}{u})\n{_text(u)}\n" for t,u,d in PAGE_INFO)
 open(os.path.join(ROOT,"llms-full.txt"),"w").write(full)
-feed='<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>How I Made 1K Online</title><link>'+BASE+'/</link><description>Builder-written case studies from products that made over $1,000 online.</description><language>en</language></channel></rss>'
+feed='<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>How I Made 1K Online</title><link>'+BASE+'/</link><description>Builder-written case studies from products that made over $1,000 online, plus curated profiles from public sources.</description><language>en</language>'+"".join(f"<item><title>{esc(c['product'])} made {esc(c['revenue_display'])} online (curated)</title><link>{BASE}/curated/{c['slug']}/</link><guid>{BASE}/curated/{c['slug']}/</guid><description>{esc(c['tagline'])} Revenue as stated by {esc(c['source_name'])}; not yet founder-submitted.</description></item>" for c in CURATED)+'</channel></rss>'
 open(os.path.join(ROOT,"feed.xml"),"w").write(feed)
 open(os.path.join(ROOT,"manifest.webmanifest"),"w").write(json.dumps({"name":"How I Made 1K Online","short_name":"howimade1k","start_url":"/","display":"standalone","background_color":"#fbfaf7","theme_color":"#027a48","icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png"}]}))
 open(os.path.join(ROOT,"humans.txt"),"w").write("How I Made 1K Online\nBuilder-written case studies over $1,000 online.\nSite: "+BASE+"\n")
