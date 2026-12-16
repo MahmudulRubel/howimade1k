@@ -151,6 +151,6 @@ document.addEventListener('DOMContentLoaded',()=>{
  const claim=new URLSearchParams(location.search).get('claim');
  if(claim){const pr=document.getElementById('product');if(pr&&!pr.value)pr.value=claim;
   const u=new URLSearchParams(location.search).get('url');const ue=document.getElementById('url');if(u&&ue&&!ue.value)ue.value=u;
-  const st=document.getElementById('authstatus');if(st)st.textContent='Claiming '+claim+': sign in with Google, complete the wizard, and upload your short screen video. We will replace the curated profile with your builder-written case study.';}
+  const st=document.getElementById('authstatus');if(st)st.textContent='Claiming '+claim+': sign in with Google, complete the wizard, and upload your short screen video. We will replace the featured profile with your builder-written case study.';}
 
 });

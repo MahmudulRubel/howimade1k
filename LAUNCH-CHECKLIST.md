@@ -35,3 +35,11 @@ open to all for maximum GEO visibility, per Rubel's order).
 - Submitted/queued ≠ indexed; ranking cannot be guaranteed. New domain, zero real stories yet —
   biggest SEO lever is first real case studies + backlinks, not more tags.
 - llms.txt is a proposed convention, not a ranking factor; value is AI-citation clarity.
+
+## 2026-12-16 launch-ready pass (deployed dpl_9P4DmAEBUCbTU8ZDS97caVeD8Ti9, GitHub 01f0d97)
+- [x] 20 curated profiles (real products, revenue as stated by TrustMRR/Starter Story/Indie Hackers sources, labelled CURATED, not founder-submitted, claim CTA) at /curated/<slug>/, in sitemap (40 URLs), llms, feed
+- [x] Real published stories now render from Supabase published_case_studies view on home/case-studies/categories + /case-studies/story/?slug= detail (was: accepted stories never appeared)
+- [x] Custom 404 actually served (publish/404.html; was Vercel default)
+- [x] Proof-link screenshot/image rejection (other agent), revenue inline error, counters
+- [x] About/Privacy/Terms expanded, FAQ/guidelines curated+claim, IndexNow 40 URLs (api/Bing/Yandex 200)
+- [ ] Rubel: admin claim sign-in + TEST submission; GA4/GSC/Bing account access
