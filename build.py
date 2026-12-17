@@ -172,6 +172,70 @@ label{margin-top:16px}.count{float:none;display:block;margin-top:2px}
 .submit-status.show{display:block;background:#ecfdf3;border:1px solid #a6f4c5;color:var(--green)}
 .submit-status.err{background:#fef3f2;border-color:#fecdca;color:#b42318}
 @media(max-width:720px){.admin-shell{padding:24px 16px 56px}.admin-card{padding:20px 16px}.sub-grid{grid-template-columns:1fr 1fr}.admin-tools{grid-template-columns:1fr}.sub-actions .btn{flex:1}.admin-tabs button{flex:1;padding:10px 8px}}
+/* ===== 2026-12-17 design fix: images, header, cards, story stats, receipt ===== */
+img{height:auto}
+.story-img,.story-hero-img{height:auto}
+body{background:radial-gradient(1100px 520px at 85% -120px,rgba(50,213,131,.14),transparent 60%),radial-gradient(900px 480px at -10% 0,rgba(254,223,137,.16),transparent 55%),var(--paper)}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.steps{grid-template-columns:repeat(4,minmax(0,1fr))}
+.story-receipt{grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
+.checkgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sub-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat{min-width:0;box-shadow:0 6px 18px rgba(16,24,40,.04)}
+.stat strong{overflow-wrap:anywhere;line-height:1.2}
+.story-receipt .stat{display:flex;flex-direction:column;gap:4px}
+.story-receipt .stat strong{font-size:21px}
+.story-receipt .stat .stat-text{font-size:14.5px;line-height:1.55;color:#344054;font-weight:600;overflow-wrap:anywhere}
+.story-receipt .stat .stat-label{padding-bottom:2px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#98a2b3}
+.story-card{display:flex;flex-direction:column;height:100%}
+.story-card>p:last-child{margin-top:auto;padding-top:14px;color:var(--green2)}
+.card .story-rev{color:var(--green2);font-size:clamp(27px,2.7vw,35px);line-height:1.12;overflow-wrap:anywhere}
+.card .story-rev.rev-long{font-size:clamp(21px,2vw,26px);line-height:1.22}
+.story-card h3{line-height:1.35}
+h2 .curated-badge,h2 .demo-badge{vertical-align:middle;margin-right:10px;position:relative;top:-5px}
+.prose h2{margin-top:40px}
+.receipt{font-family:inherit}
+.receipt div{display:grid;grid-template-columns:168px minmax(0,1fr);gap:18px;align-items:baseline;padding:11px 0}
+.receipt div>span{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;letter-spacing:.07em;color:#98a2b3}
+.receipt div>strong{font-size:15px;font-weight:600;color:#1d2939;line-height:1.55;overflow-wrap:anywhere;text-align:left}
+.filters input,.filters select{min-height:52px}
+.hero>p:has(>.btn){display:flex;flex-wrap:wrap;gap:10px}
+footer a{padding:5px 0}
+.topbar .wrap{flex-wrap:wrap}
+.head-search{width:196px}
+.head-search:focus-within{width:238px}
+@media(max-width:1320px){.logo-sub{display:none}.head-search{width:152px}.head-search:focus-within{width:186px}.head-search kbd{display:none}.nav{gap:12px}.nav nav.mainnav a{padding:8px 11px}}
+@media(max-width:1180px){.head-search{display:none}}
+@media(max-width:1020px){.nav nav.mainnav a{padding:8px 9px;font-size:14px}.login-btn{padding:0 13px}.submit-cta{padding:0 16px}}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}.story-receipt{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){
+ .grid,.steps{grid-template-columns:minmax(0,1fr)}
+ .receipt div{grid-template-columns:minmax(0,1fr);gap:3px;padding:10px 0}
+ .receipt div>strong{font-size:14.5px}
+ .story-receipt .stat{padding:14px}
+ .story-receipt .stat strong{font-size:19px}
+ .hero>p:has(>.btn){display:grid}
+ .topbar{font-size:11px;line-height:1.45}
+ footer a{padding:7px 0}
+}
+@media(max-width:430px){
+ .logo-mark{width:36px;height:36px}.logo{gap:7px}.logo-name{font-size:16px}
+ .submit-cta{height:42px;padding:0 12px;font-size:13px;gap:5px}
+ .submit-cta span{display:none}
+ .nav{gap:7px}.head-actions{gap:7px}
+}
+@media(max-width:380px){
+ .wrap{padding:0 14px}.wrap.hero,.wrap.nav,.topbar .wrap,.mobile-panel .wrap{padding-left:14px;padding-right:14px}
+ .logo-mark{width:34px;height:34px}.logo-name{font-size:15px}
+ .submit-cta{padding:0 11px;font-size:12.5px}
+ .icon-btn{width:42px;height:42px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stat strong{font-size:21px}
+}
+@media(max-width:340px){.story-receipt{grid-template-columns:minmax(0,1fr)}.checkgrid{grid-template-columns:minmax(0,1fr)}}
 """
 
 JS=r"""
@@ -421,7 +485,7 @@ def page(path,title,desc,body,schema=None,noindex=False,og_image=None):
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="How I Made 1K Online case studies" href="/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css"><script type="application/ld+json">{json.dumps(sch)}</script></head><body>
+<link rel="stylesheet" href="/style.css?v=20261217a"><script type="application/ld+json">{json.dumps(sch)}</script></head><body>
 <div class="topbar"><div class="wrap"><span><span class="dot">●</span> Only products over $1,000 online</span><span aria-hidden="true">·</span><span>Short screen video checked before publishing</span></div></div>
 <header class="site" id="siteHeader"><div class="wrap nav">{LOGO}<nav class="mainnav" aria-label="Main"><a href="/case-studies/">Case studies</a><a href="/categories/">Categories</a><a href="/guidelines/">Guidelines</a><a href="/faq/">FAQ</a></nav>
 <div class="head-actions"><form class="head-search" action="/case-studies/" method="get" role="search">{SEARCH_SVG}<input name="q" type="search" placeholder="Search stories" aria-label="Search case studies"><kbd>⌘K</kbd></form>
@@ -437,7 +501,7 @@ def page(path,title,desc,body,schema=None,noindex=False,og_image=None):
 <div><strong>Read</strong><a href="/case-studies/">Case studies</a><a href="/categories/">Categories</a><a href="/template/">Case study template</a></div>
 <div><strong>Builders</strong><a href="/submit/">Submit a case study</a><a href="/guidelines/">Eligibility</a><a href="/faq/">FAQ</a></div>
 <div><strong>Site</strong><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/llms.txt">llms.txt</a><a href="/llms-full.txt">llms-full.txt</a><a href="/sitemap.xml">Sitemap</a></div></div></footer>
-<script src="/config.js"></script><script src="/app.js?v=20261216b" defer></script></body></html>"""
+<script src="/config.js"></script><script src="/app.js?v=20261217a" defer></script></body></html>"""
     p=os.path.join(ROOT,path,"index.html") if path else os.path.join(ROOT,"index.html")
     os.makedirs(os.path.dirname(p),exist_ok=True);open(p,"w").write(html);return url
 
@@ -561,9 +625,18 @@ def curated_card(c,filterable=False):
     return (f'<a class="card story-card"{attrs} href="/curated/{c["slug"]}/">'
       f'<img class="story-img" src="{featured_img(c)}" alt="{esc(story_title(c))} — featured image" width="1200" height="630" loading="lazy">'
       f'<span class="curated-badge">FEATURED</span> <span class="tag">{esc(c["category"])}</span>'
-      f'<p class="story-rev">{esc(c["revenue_display"])}</p><h3>{esc(story_title(c))}</h3>'
+      f'<p class="story-rev{" rev-long" if len(c["revenue_display"])>18 else ""}">{esc(c["revenue_display"])}</p><h3>{esc(story_title(c))}</h3>'
       f'<p>{esc(c["tagline"])}</p>'
       f'<p><strong>Read the story →</strong></p></a>')
+
+def stat_box(value,label):
+    v=str(value or "—").strip()
+    if len(v)<=30:
+        inner=f"<strong>{esc(v)}</strong>"
+    else:
+        excerpt=v[:117].rsplit(" ",1)[0]+"…" if len(v)>120 else v
+        inner=f'<div class="stat-text">{esc(excerpt)}</div>'
+    return f'<div class="stat"><span class="stat-label">{label}</span>{inner}</div>'
 CURATED_CARDS="".join(curated_card(c) for c in CURATED)
 CURATED_CARDS_FILTER="".join(curated_card(c,True) for c in CURATED)
 
@@ -664,7 +737,7 @@ for c in CURATED:
     body=f"""<div class="wrap hero prose" style="max-width:860px"><span class="curated-badge">FEATURED</span> <span class="tag">{esc(c['category'])}</span>
 <h1>{esc(story_title(c))}</h1><p class="lead">{esc(c['tagline'])}</p>
 <img class="story-hero-img" src="{featured_img(c)}" alt="{esc(story_title(c))} — featured image" width="1200" height="630">
-<div class="story-receipt"><div class="stat"><strong>{esc(c['revenue_display'])}</strong><span>revenue</span></div><div class="stat"><strong>{f('time_to_1k','—')}</strong><span>time to first $1K</span></div><div class="stat"><strong>{f('cost_to_start','—')}</strong><span>cost to start</span></div><div class="stat"><strong>{esc((c.get('customers') or '—').split()[0])}</strong><span>paying customers</span></div></div>
+<div class="story-receipt">{stat_box(c['revenue_display'],'revenue')}{stat_box(c.get('time_to_1k') or '—','time to first $1K')}{stat_box(c.get('cost_to_start') or '—','cost to start')}{stat_box(c.get('customers') or '—','paying customers')}</div>
 <div class="receipt">{receipt}<p><span class="stamp">FEATURED · OVER $1K</span></p></div>
 {sec("The idea","idea",c["tagline"]+" "+c.get("about",""))}
 {sec("Building the first version","build")}
@@ -953,7 +1026,7 @@ admin_body="""<div class="admin-shell">
 <div class="admin-tabs"><button data-filter="pending" type="button">Pending</button><button data-filter="published" type="button">Published</button><button data-filter="rejected" type="button">Rejected</button><button data-filter="all" type="button">All</button></div>
 <div class="admin-tools"><input id="search" type="search" placeholder="Search product, builder, category…" aria-label="Search submissions"><button class="btn ghost" id="refresh" type="button">Refresh</button></div>
 <div class="sub-list" id="list"><div class="empty"><h2>Loading…</h2></div></div>
-</div></div><script src="/admin.js?v=20261216b" defer></script>"""
+</div></div><script src="/admin.js?v=20261217a" defer></script>"""
 page("admin","Admin | How I Made 1K Online","Private owner-only admin panel for reviewing case study submissions.",admin_body,noindex=True)
 open(os.path.join(ROOT,"admin.js"),"w").write(ADMIN_JS)
 
